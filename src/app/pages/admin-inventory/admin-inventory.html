@@ -1,0 +1,107 @@
+<div class="toolbar">
+  <a routerLink="/admin" class="back-link">&larr; Back to dashboard</a>
+  <button type="button" class="ghost" (click)="load()" [disabled]="isLoading || creating || uploading">
+    Refresh
+  </button>
+</div>
+
+<h1>Inventory</h1>
+
+<p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+<p *ngIf="infoMessage" class="message success">{{ infoMessage }}</p>
+
+<div class="create-card">
+  <h3>Add Product</h3>
+
+  <div class="form-grid">
+    <label class="field">
+      <span>Title</span>
+      <input [(ngModel)]="newTitle" [disabled]="creating" />
+    </label>
+
+    <label class="field">
+      <span>Price</span>
+      <input type="number" [(ngModel)]="newPrice" [disabled]="creating" />
+    </label>
+
+    <label class="field">
+      <span>Stock</span>
+      <input type="number" [(ngModel)]="newStock" [disabled]="creating" />
+    </label>
+
+    <label class="field">
+      <span>Sizes (comma separated)</span>
+      <input [(ngModel)]="newSizes" [disabled]="creating" placeholder="S, M, L" />
+    </label>
+
+    <label class="field wide">
+      <span>Description</span>
+      <input [(ngModel)]="newDescription" [disabled]="creating" />
+    </label>
+
+    <label class="field">
+      <span>Image</span>
+      <input type="file" accept="image/*" (change)="onPickImage($event)" [disabled]="uploading || creating" />
+    </label>
+
+    <label class="field">
+      <span>Image URL</span>
+      <input [(ngModel)]="newImageUrl" [disabled]="creating" placeholder="/uploads/..." />
+    </label>
+
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="newActive" [disabled]="creating" />
+      <span>Active</span>
+    </label>
+  </div>
+
+  <div class="create-actions">
+    <button type="button" (click)="create()" [disabled]="creating || uploading">
+      {{ creating ? 'Creating...' : 'Create' }}
+    </button>
+  </div>
+</div>
+
+<div class="filters">
+  <input
+    type="text"
+    placeholder="Search products..."
+    [(ngModel)]="searchText"
+    aria-label="Search products"
+  />
+</div>
+
+<p *ngIf="isLoading">Loading inventory...</p>
+<p *ngIf="!isLoading && products.length === 0">No products yet.</p>
+
+<div class="table-container" *ngIf="!isLoading && filteredProducts.length > 0">
+  <table>
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Title</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Active</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let p of filteredProducts">
+        <td>
+          <img *ngIf="p.imageUrl" [src]="resolveImageUrl(p.imageUrl)" [alt]="p.title" />
+        </td>
+        <td><input [(ngModel)]="p.title" /></td>
+        <td><input type="number" [(ngModel)]="p.price" /></td>
+        <td><input type="number" [(ngModel)]="p.stock" /></td>
+        <td><input type="checkbox" [(ngModel)]="p.active" /></td>
+        <td class="actions">
+          <button type="button" class="ghost" (click)="save(p)">Save</button>
+          <button type="button" class="danger" (click)="remove(p)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+

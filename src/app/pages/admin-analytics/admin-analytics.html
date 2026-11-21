@@ -1,0 +1,59 @@
+<div class="toolbar">
+  <a routerLink="/admin" class="back-link">&larr; Back to dashboard</a>
+  <button type="button" class="ghost" (click)="refresh()" [disabled]="isLoading">
+    Refresh
+  </button>
+</div>
+
+<h1>Analytics Dashboard</h1>
+
+<p *ngIf="isLoading">Loading analytics...</p>
+<p *ngIf="!isLoading && errorMessage" class="message error">{{ errorMessage }}</p>
+
+<div *ngIf="!isLoading && data as d" class="content">
+  <div class="cards">
+    <div class="stat highlight">
+      <div class="label">Users online now</div>
+      <div class="value">{{ onlineVisitors }}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Total Visitors</div>
+      <div class="value">{{ d.totals.totalVisitors }}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Visitors Today</div>
+      <div class="value">{{ d.totals.visitorsToday }}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Orders Today</div>
+      <div class="value">{{ d.totals.ordersToday }}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Avg Time On Site</div>
+      <div class="value">{{ formatDuration(d.totals.averageTimeOnSiteSeconds) }}</div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <h3>Visitors per day (last 14 days)</h3>
+      <div class="chart-wrap">
+        <canvas #visitorsCanvas></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Orders per week (recent)</h3>
+      <div class="chart-wrap">
+        <canvas #ordersCanvas></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Most viewed products (proxy: most ordered)</h3>
+      <div class="chart-wrap">
+        <canvas #productsCanvas></canvas>
+      </div>
+    </div>
+  </div>
+</div>

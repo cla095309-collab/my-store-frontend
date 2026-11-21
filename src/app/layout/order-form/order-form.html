@@ -1,0 +1,53 @@
+<h2>Place Your Order</h2>
+
+<form (ngSubmit)="submitOrder(form)" #form="ngForm">
+
+  <input name="customerName" [(ngModel)]="order.customerName" placeholder="Name" required>
+
+  <input name="phone" [(ngModel)]="order.phone" placeholder="Phone" required minlength="10">
+
+  <!-- City Selection -->
+  <select name="city" [(ngModel)]="selectedCity" (ngModelChange)="onCityChange()" required>
+    <option value="">Select your city</option>
+    <option *ngFor="let city of algeriaCities" [value]="city">
+      {{ city }}
+    </option>
+  </select>
+
+  <!-- Municipality Selection - appears only when city is selected -->
+  <select 
+    *ngIf="selectedCity && municipalities.length > 0"
+    name="municipality" 
+    [(ngModel)]="selectedMunicipality" 
+    (ngModelChange)="onMunicipalityChange()"
+    required>
+    <option value="">Select municipality</option>
+    <option *ngFor="let municipality of municipalities" [value]="municipality">
+      {{ municipality }}
+    </option>
+  </select>
+
+  <!-- Full address display (optional) -->
+  <div *ngIf="order.address" class="address-preview">
+    <strong>Full Address:</strong> {{ order.address }}
+  </div>
+
+  
+
+  <select name="size" [(ngModel)]="order.size" required>
+    <option value="">Select Size</option>
+    <option *ngFor="let size of sizes" [value]="size">
+      {{ size }}
+    </option>
+  </select>
+  
+  <input name="quantity" type="number" [(ngModel)]="order.quantity" placeholder="Quantity">
+
+  <button type="submit" [disabled]="isSubmitting">
+    {{ isSubmitting ? 'Submitting...' : 'Submit Order' }}
+  </button>
+
+  <p class="form-error" *ngIf="form.submitted && form.invalid">Please fill all required fields.</p>
+  <p class="form-error" *ngIf="form.submitted && (!selectedCity || !selectedMunicipality)">Please select both city and municipality.</p>
+
+</form>

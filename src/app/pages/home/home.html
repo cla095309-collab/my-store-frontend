@@ -1,0 +1,18 @@
+<h1>Our Products</h1>
+
+<div class="products">
+
+  <div class="product-card" *ngFor="let p of products$ | async">
+
+    <img [src]="resolveImageUrl(p.imageUrl ?? p.image ?? '')" [alt]="p.title" class="product-image">
+
+    <h2>{{ p.title }}</h2>
+
+    <p>{{ p.description }}</p>
+
+    <h3>{{ p.price }}DA</h3>
+
+    <app-order-form [product]="p"></app-order-form>
+  </div>
+
+</div>

@@ -1,0 +1,40 @@
+<div class="wrap">
+  <a routerLink="/" class="back">&larr; Back to Home</a>
+
+  <div class="card">
+    <h1>Admin Login</h1>
+
+    <p *ngIf="errorMessage" class="message error">{{ errorMessage }}</p>
+
+    <form (ngSubmit)="submit()" #f="ngForm">
+      <label class="field">
+        <span>Email</span>
+        <input
+          name="email"
+          type="email"
+          autocomplete="username"
+          [(ngModel)]="email"
+          [disabled]="isLoading"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          [(ngModel)]="password"
+          [disabled]="isLoading"
+          required
+        />
+      </label>
+
+      <button type="submit" [disabled]="isLoading || !f.valid">
+        {{ isLoading ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </form>
+  </div>
+</div>
+

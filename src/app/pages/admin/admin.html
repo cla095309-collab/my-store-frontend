@@ -1,0 +1,72 @@
+<div class="realtime">
+  <div class="pill">Users online now: {{ onlineVisitors }}</div>
+  <div *ngIf="infoMessage" class="pill info">{{ infoMessage }}</div>
+</div>
+<button type="button" class="ghost" (click)="refreshData()">Refresh</button>
+
+<div class="filters">
+  <input
+    type="text"
+    placeholder="Search customer..."
+    [(ngModel)]="searchText"
+    aria-label="Search orders"
+  />
+
+  <select [(ngModel)]="statusFilter">
+    <option value="">All</option>
+    <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+  </select>
+
+  <a routerLink="/admin/analytics" class="analytics-link">Analytics</a>
+  <a routerLink="/admin/inventory" class="analytics-link">Inventory</a>
+</div>
+<h1>Orders Dashboard</h1>
+
+<div *ngIf="isLoading" class="skeleton-list" aria-label="Loading orders">
+  <div class="skeleton sk-line" *ngFor="let _ of [0, 1, 2, 3, 4, 5]"></div>
+</div>
+<p *ngIf="!isLoading && errorMessage">{{ errorMessage }}</p>
+<p *ngIf="!isLoading && !errorMessage && orders.length === 0">No orders yet.</p>
+<p *ngIf="!isLoading && !errorMessage && orders.length > 0 && filteredOrders.length === 0">
+  No matching orders.
+</p>
+
+<div class="table-container" *ngIf="!isLoading && !errorMessage && filteredOrders.length > 0">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Address</th>
+        <th>Size</th>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Order Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr (click)="openOrder(order._id)" *ngFor="let order of filteredOrders">
+        <td>{{ order.customerName }}</td>
+        <td>{{ order.phone }}</td>
+        <td>{{ order.address }}</td>
+        <td>{{ order.size }}</td>
+        <td>{{ order.product }}</td>
+        <td>{{ order.quantity }}</td>
+        <td>
+          
+          <span class="status-badge" [ngClass]="{
+            'status-pending': order.status === 'pending',
+            'status-completed': order.status === 'completed',
+            'status-cancelled': order.status === 'cancelled',
+            'status-delivered': order.status === 'delivered',
+            'status-confirmed': order.status === 'confirmed'
+          }">
+            {{ order.status }}
+          </span>
+        </td>
+        <td>{{ order.orderDate | date: 'short' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

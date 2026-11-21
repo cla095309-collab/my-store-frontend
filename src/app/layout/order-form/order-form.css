@@ -1,0 +1,64 @@
+form {
+  max-width: 500px;
+  margin: 30px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+input,
+select,
+textarea,
+button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font: inherit;
+}
+
+select {
+  background-color: #fff;
+  cursor: pointer;
+}
+
+select:invalid {
+  color: #777;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.ng-invalid:not(form).ng-touched {
+  border-color: #a94442;
+}
+
+.form-error {
+  margin: 0;
+  color: #a94442;
+  font-size: 0.9rem;
+}
+
+button {
+  background: black;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.address-preview {
+  background-color: #f5f5f5;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #333;
+  border-left: 3px solid black;
+}

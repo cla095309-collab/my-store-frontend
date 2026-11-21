@@ -1,0 +1,100 @@
+<div class="toolbar">
+  <a routerLink="/admin" class="back-link">&larr; Back to dashboard</a>
+  <div class="actions">
+    <button type="button" class="ghost" (click)="refresh()" [disabled]="isLoading || isExporting">
+      Refresh
+    </button>
+    <button type="button" class="ghost" (click)="exportPdf()" [disabled]="isLoading || isExporting">
+      {{ isExporting ? 'Exporting...' : 'Export PDF' }}
+    </button>
+  </div>
+</div>
+
+<h1>Order Details</h1>
+
+<p *ngIf="isLoading">Loading order...</p>
+<p *ngIf='!isLoading && errorMessage' class="message error">{{ errorMessage }}</p>
+<p *ngIf="!isLoading && successMessage" class="message success">{{ successMessage }}</p>
+
+<div *ngIf="!isLoading && order " class="card">
+  <div class="grid">
+    <div class="field">
+      <div class="label">Order ID</div>
+      <div class="value mono">{{ order._id }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Customer</div>
+      <div class="value">{{ order.customerName }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Phone</div>
+      <div class="value mono">{{ order.phone }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Address</div>
+      <div class="value">{{ order.address }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Product</div>
+      <div class="value">{{ order.product }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Size</div>
+      <div class="value">{{ order.size ?? '-' }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Quantity</div>
+      <div class="value">{{ order.quantity ?? '-' }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Order Date</div>
+      <div class="value">{{ order.orderDate | date: 'medium' }}</div>
+    </div>
+    <div class="field">
+      <div class="label">Current Status</div>
+      <div class="value">
+        <span
+          class="status"
+          [ngClass]="{
+            'status-pending': order.status === 'pending',
+            'status-confirmed': order.status === 'confirmed',
+            'status-delivered': order.status === 'delivered',
+            'status-cancelled': order.status === 'cancelled',
+            'status-completed': order.status === 'completed'
+          }"
+        >
+          {{ order.status }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="controls">
+    <label class="control">
+      <span>Status</span>
+      <select name="status" [(ngModel)]="order.status" [disabled]="isSaving || isDeleting">
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="completed">Completed</option>
+      </select>
+    </label>
+
+    <div class="buttons">
+      <button type="button" (click)="updateStatus()" [disabled]="isSaving || isDeleting">
+        {{ isSaving ? 'Saving...' : 'Save' }}
+      </button>
+      <button
+        type="button"
+        class="danger"
+        (click)="deleteOrder()"
+        [disabled]="isDeleting || isSaving"
+      >
+        {{ isDeleting ? 'Deleting...' : 'Delete' }}
+      </button>
+    </div>
+  </div>
+</div>
