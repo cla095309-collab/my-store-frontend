@@ -1,0 +1,31 @@
+<div class="product-card">
+
+  <!-- Product Image -->
+  <div class="product-image">
+    <img
+      [src]="resolveImageUrl(product.imageUrl ?? product.image ?? '')"
+      [alt]="product.title"
+    >
+  </div>
+
+  <!-- Product Details -->
+  <div class="product-details">
+
+    <h2>{{ product.title }}</h2>
+
+    <p class="description">
+      {{ product.description }}
+    </p>
+
+    <div class="price">
+      {{ product.price }} DA
+    </div>
+
+    <!-- Order Form -->
+    <div class="order-section">
+      <app-order-form [product]="product"></app-order-form>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,222 @@
+<!-- حالات التحميل والخطأ -->
+<div *ngIf="loading()" class="product-state" dir="rtl">جاري تحميل المنتج...</div>
+<div *ngIf="!loading() && errorMessage()" class="product-state error" dir="rtl">{{ errorMessage() }}</div>
+
+<!-- حاوية الصفحة الرئيسية -->
+<div *ngIf="!loading() && product() as p" class="page-wrapper" dir="rtl">
+
+  <!-- محتوى المنتج (ينقسم لعمودين على الكمبيوتر) -->
+  <main class="product-details">
+
+    <!-- قسم الصور (اليسار على الكمبيوتر) -->
+
+    <div class="product-image-section">
+
+      <div class="main-image-container">
+
+        <span class="badge-new">New</span>
+
+    <span class="image-count">
+      {{ getProductImages(p).indexOf(selectedImage()) + 1 }}
+      /
+      {{ getProductImages(p).length }}
+    </span>
+
+    <img
+      *ngIf="selectedImage(); else noImage"
+      [src]="resolveImagePath(selectedImage())"
+      [alt]="p.title"
+      class="main-img"
+    />
+
+    <ng-template #noImage>
+      <div class="no-image">لا توجد صورة متاحة</div>
+    </ng-template>
+
+    <button
+      type="button"
+      class="nav-arrow left"
+      *ngIf="getProductImages(p).length > 1"
+      (click)="selectPreviousImage(p)"
+    >
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <button
+      type="button"
+      class="nav-arrow right"
+      *ngIf="getProductImages(p).length > 1"
+      (click)="selectNextImage(p)"
+    >
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+  </div>
+
+  <div class="thumbnails">
+
+    <img
+      *ngFor="let image of getProductImages(p)"
+      [src]="resolveImagePath(image)"
+      [alt]="p.title"
+      class="thumb"
+      [class.active]="selectedImage() === image"
+      (click)="selectImage(image)"
+    />
+
+  </div>
+
+</div>
+
+    <!-- معلومات المنتج (اليمين على الكمبيوتر) -->
+    <div class="product-info">
+      <h1>{{ p.title }}</h1>
+      
+      <div class="rating">
+        <div class="stars">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+        </div>
+        <span class="rating-text">4.8 (124 reviews)</span>
+      </div>
+
+      <div class="price-section">
+        <span class="current-price">{{ p.price }} DA</span>
+        <span class="old-price">6000 DA</span>
+        <span class="discount-badge">-25%</span>
+      </div>
+
+      <p class="description">{{ p.description }}</p>
+
+      <!-- خيارات اللون -->
+      <div class="option-group">
+        <span class="option-label"><i class="fa-solid fa-palette"></i> اللون :</span>
+        <div class="colors">
+         
+<!-- خيارات اللون -->
+<div class="option-group" *ngIf="p.colors?.length">
+
+  <span class="option-label">
+    <i class="fa-solid fa-palette"></i>
+    اللون:
+    <strong>{{ selectedColor()?.name }}</strong>
+  </span>
+
+  <div class="colors">
+
+    <button
+      type="button"
+      *ngFor="let color of p.colors"
+      class="color-circle"
+      [style.background-color]="color.code"
+      [class.active]="selectedColor() === color"
+      [attr.title]="color.name"
+      (click)="selectColor(color)"
+    >
+    </button>
+
+  </div>
+
+</div>
+
+        </div>
+      </div>
+
+      <!-- خيارات المقاس -->
+     
+<!-- خيارات المقاس -->
+<div class="option-group" *ngIf="p.sizes.length">
+
+  <span class="option-label">
+    <i class="fa-solid fa-ruler"></i>
+    المقاس:
+  </span>
+
+  <div class="sizes">
+
+    <button
+      type="button"
+      *ngFor="let size of p.sizes"
+      class="size-btn"
+      [class.active]="selectedSize() === size"
+      (click)="selectSize(size)"
+    >
+      {{ size }}
+    </button>
+
+  </div>
+
+</div>
+
+
+      
+<div class="option-group">
+  <span class="option-label">
+    <i class="fa-solid fa-box"></i>
+    الكمية:
+  </span>
+
+  <div class="quantity-control">
+    <button
+      type="button"
+      (click)="decreaseQuantity()"
+      [disabled]="quantity() <= 1 || isOutOfStock()"
+    >
+      -
+    </button>
+
+    <span>{{ quantity() }}</span>
+
+    <button
+      type="button"
+      (click)="increaseQuantity()"
+      [disabled]="quantity() >= (p.stock ?? 0) || isOutOfStock()"
+    >
+      +
+    </button>
+  </div>
+
+  <p *ngIf="isOutOfStock()" class="stock-message out-of-stock">
+    عذراً، المنتج غير متوفر حالياً.
+  </p>
+
+  <p *ngIf="!isOutOfStock()" class="stock-message">
+    الكمية المتوفرة: {{ p.stock }}
+  </p>
+</div>
+
+
+      <!-- زر إضافة للسلة / الفورم -->
+      <div class="action-area">
+        <button *ngIf="!showOrderForm()" class="add-to-cart-btn" (click)="toggleOrderForm()">
+          <i class="fa-solid fa-cart-plus"></i>إتمام الطلب
+        </button>
+
+        <div *ngIf="showOrderForm()" class="order-form-wrapper">
+          <div class="form-header">
+            <h3>إتمام الطلب</h3>
+            <button class="close-btn" (click)="toggleOrderForm()"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <app-order-form
+  [product]="p"
+  [selectedSize]="selectedSize()"
+  [selectedColor]="selectedColor()?.name ?? ''"
+  [selectedQuantity]="quantity()"
+></app-order-form>
+        </div>
+
+        <div class="success-message" *ngIf="showSuccessMessage()">
+          <i class="fa-solid fa-circle-check"></i>
+          <div>
+            <strong>تمت إضافة المنتج بنجاح !</strong>
+            <p>يمكنك متابعة التسوق أو عرض السلة</p>
+          </div>
+          <button class="close-msg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+ 
+
+</div>

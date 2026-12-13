@@ -1,18 +1,17 @@
 import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
-
-import { ProductService } from '../../services/product';
+import { ProductService } from '../../services/product.service';
 import { AnalyticsService } from './../../services/analytics.service';
-import { OrderForm } from '../../layout/order-form/order-form';
 import { Product } from '../../models/product';
 import { API_BASE_URL } from '../../config/api-base-url';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
-  imports: [CommonModule, OrderForm]
+  imports: [CommonModule, RouterModule]
 })
 export class HomeComponent implements OnInit {
 

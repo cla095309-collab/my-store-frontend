@@ -2,17 +2,22 @@
 
 <div class="products">
 
-  <div class="product-card" *ngFor="let p of products$ | async">
+  <a class="product-card" *ngFor="let p of products$ | async"
+     [routerLink]="['/product', p._id ?? p.id]">
 
     <img [src]="resolveImageUrl(p.imageUrl ?? p.image ?? '')" [alt]="p.title" class="product-image">
 
     <h2>{{ p.title }}</h2>
 
-    <p>{{ p.description }}</p>
+    
 
-    <h3>{{ p.price }}DA</h3>
+    <p>{{ p.description }} </p>
 
-    <app-order-form [product]="p"></app-order-form>
-  </div>
+    
+
+    <h3>{{ p.price }} DA</h3>
+
+    <span class="details-link">عرض التفاصيل</span>
+  </a>
 
 </div>

@@ -16,4 +16,10 @@ export const routes: Routes = [
     { path: 'admin/order/:id', component: AdminOrder, canActivate: [adminAuthGuard] },
     { path: 'admin/analytics', component: AdminAnalytics, canActivate: [adminAuthGuard] },
     { path: 'admin/inventory', component: AdminInventory, canActivate: [adminAuthGuard] },
+    {
+  path: 'product/:id',
+  loadComponent: () =>
+    import('./pages/product-details/product-details')
+      .then(m => m.ProductDetails)
+}
 ];

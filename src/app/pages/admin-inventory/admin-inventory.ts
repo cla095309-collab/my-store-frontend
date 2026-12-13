@@ -19,8 +19,36 @@ export class AdminInventory implements OnInit, OnDestroy {
   isLoading = false;
   errorMessage = '';
   infoMessage = '';
-
+  selectedImages: File[] = [];
+imagePreviews: string[] = [];
   searchText = '';
+uploadedImageUrls: string[] = [];
+newColors: {
+  name: string;
+  code: string;
+  images: string[];
+}[] = [];
+
+colorName = '';
+colorCode = '#000000';
+selectedColorImages: string[] = [];
+
+
+editingProductId: string | null = null;
+
+editingImages: string[] = [];
+newImageFiles: File[] = [];
+newImagePreviews: string[] = [];
+uploadingEditorImages = false;
+
+
+editingColors: {
+  name: string;
+  code: string;
+  images: string[];
+}[] = [];
+
+
 
   creating = false;
   uploading = false;
@@ -67,7 +95,7 @@ export class AdminInventory implements OnInit, OnDestroy {
         },
         error: () => {
           this.errorMessage =
-            'Failed to load inventory. Check that the backend is running on http://localhost:3000.';
+            'Failed to load inventory. Please check the backend connection.';
           this.isLoading = false;
           this.render();
         },
@@ -80,6 +108,61 @@ export class AdminInventory implements OnInit, OnDestroy {
     if (!q) return this.products;
     return this.products.filter((p) => p.title.toLowerCase().includes(q));
   }
+
+
+removeSelectedImage(index: number): void {
+  this.selectedImages.splice(index, 1);
+  this.imagePreviews.splice(index, 1);
+}
+
+
+uploadSelectedImages(): void {
+  if (!this.selectedImages.length || this.uploading) return;
+
+  this.uploading = true;
+  this.errorMessage = '';
+  this.infoMessage = '';
+
+  this.inventory.uploadImages(this.selectedImages).subscribe({
+    next: ({ urls }) => {
+      this.uploadedImageUrls = urls;
+      this.newImageUrl = urls[0] ?? '';
+      this.uploading = false;
+      this.infoMessage = `${urls.length} images uploaded successfully.`;
+      this.render();
+    },
+    error: () => {
+      this.uploading = false;
+      this.errorMessage = 'Failed to upload images.';
+      this.render();
+    },
+  });
+}
+
+
+onPickImages(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+
+  if (!files.length) return;
+
+  this.selectedImages = [...this.selectedImages, ...files];
+
+  files.forEach((file) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      this.imagePreviews.push(reader.result as string);
+      this.render();
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  input.value = '';
+}
+
+
 
   resolveImageUrl(url: string): string {
     if (!url) return '';
@@ -133,24 +216,42 @@ export class AdminInventory implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.selectedImages.length > 0 && this.uploadedImageUrls.length === 0) {
+  this.errorMessage = 'Please upload the selected images first.';
+  return;
+}
+
     const sizes = this.newSizes
       .split(',')
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
 
     this.creating = true;
-    this.inventory
-      .create({
-        title,
-        price,
-        stock,
-        sizes,
-        description: this.newDescription.trim(),
-        imageUrl: this.newImageUrl.trim(),
-        active: this.newActive,
-      })
+   this.inventory
+  .create({
+    title,
+    price,
+    stock,
+    sizes,
+    description: this.newDescription.trim(),
+    imageUrl: this.uploadedImageUrls[0] ?? this.newImageUrl.trim(),
+    images: this.uploadedImageUrls,
+    colors: this.newColors,
+    active: this.newActive,
+  })
       .subscribe({
         next: () => {
+          console.log('product body', {
+            title,
+            price,
+            stock,
+            sizes,
+            description: this.newDescription.trim(),
+            imageUrl: this.uploadedImageUrls[0] ?? this.newImageUrl.trim(),
+            images: this.uploadedImageUrls,
+            colors: this.newColors,
+            active: this.newActive,
+          });
           this.creating = false;
           this.infoMessage = 'Product created.';
           this.resetForm();
@@ -165,31 +266,246 @@ export class AdminInventory implements OnInit, OnDestroy {
       });
   }
 
-  save(p: InventoryProduct): void {
-    this.errorMessage = '';
-    this.infoMessage = '';
 
-    this.inventory
-      .update(p._id, {
-        title: p.title,
-        price: p.price,
-        stock: p.stock,
-        active: p.active,
-        imageUrl: p.imageUrl,
-        description: p.description,
-        sizes: p.sizes,
-      })
-      .subscribe({
-        next: () => {
-          this.infoMessage = 'Saved.';
-          this.render();
-        },
-        error: () => {
-          this.errorMessage = 'Failed to save changes.';
-          this.render();
-        },
-      });
+toggleColorImage(imageUrl: string): void {
+  if (this.selectedColorImages.includes(imageUrl)) {
+    this.selectedColorImages = this.selectedColorImages.filter(
+      (image) => image !== imageUrl
+    );
+  } else {
+    this.selectedColorImages = [...this.selectedColorImages, imageUrl];
   }
+}
+
+
+
+addColor(): void {
+  const name = this.colorName.trim();
+
+  if (!name) {
+    this.errorMessage = 'Color name is required.';
+    return;
+  }
+
+  if (!this.uploadedImageUrls.length) {
+    this.errorMessage = 'Upload product images first.';
+    return;
+  }
+
+  if (!this.selectedColorImages.length) {
+    this.errorMessage = 'Select at least one image for this color.';
+    return;
+  }
+
+  const exists = this.newColors.some(
+    (color) => color.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (exists) {
+    this.errorMessage = 'This color already exists.';
+    return;
+  }
+
+  this.newColors.push({
+    name,
+    code: this.colorCode,
+    images: [...this.selectedColorImages],
+  });
+
+  this.colorName = '';
+  this.colorCode = '#000000';
+  this.selectedColorImages = [];
+  this.errorMessage = '';
+  this.infoMessage = 'Color added.';
+}
+
+
+removeColor(index: number): void {
+  this.newColors.splice(index, 1);
+}
+
+
+toggleImageColorEditor(p: InventoryProduct): void {
+  if (this.editingProductId === p._id) {
+    this.editingProductId = null;
+  } else {
+    this.openImageColorEditor(p);
+  }
+}
+
+
+openImageColorEditor(p: InventoryProduct): void {
+  this.editingProductId = p._id;
+
+  this.editingImages = [
+    ...(p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : [])
+  ];
+  this.editingColors = (p.colors ?? []).map(color => ({
+  ...color,
+  images: [...color.images]
+}));
+
+  this.newImageFiles = [];
+  this.newImagePreviews = [];
+}
+
+
+
+
+setMainImage(index: number): void {
+  if (index <= 0 || index >= this.editingImages.length) return;
+
+  const [image] = this.editingImages.splice(index, 1);
+  this.editingImages.unshift(image);
+}
+
+moveImage(index: number, direction: -1 | 1): void {
+  const newIndex = index + direction;
+
+  if (newIndex < 0 || newIndex >= this.editingImages.length) return;
+
+  const [image] = this.editingImages.splice(index, 1);
+  this.editingImages.splice(newIndex, 0, image);
+}
+
+removeImage(index: number): void {
+  if (index < 0 || index >= this.editingImages.length) return;
+
+  const image = this.editingImages[index];
+
+  this.editingImages.splice(index, 1);
+
+  // Remove this image from every color that uses it.
+  this.editingColors.forEach(color => {
+    color.images = color.images.filter(url => url !== image);
+  });
+}
+
+onEditorImagesSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+
+  if (!files.length) return;
+
+  this.newImageFiles = [...this.newImageFiles, ...files];
+
+  files.forEach(file => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      this.newImagePreviews.push(reader.result as string);
+      this.render();
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  input.value = '';
+}
+
+addEditingColor(): void {
+  this.editingColors.push({
+    name: '',
+    code: '#000000',
+    images: []
+  });
+}
+
+removeEditingColor(index: number): void {
+  if (index < 0 || index >= this.editingColors.length) return;
+
+  this.editingColors.splice(index, 1);
+}
+
+
+uploadEditorImages(): void {
+  if (!this.newImageFiles.length || this.uploadingEditorImages) return;
+
+  this.uploadingEditorImages = true;
+  this.errorMessage = '';
+  this.infoMessage = '';
+
+  this.inventory.uploadImages(this.newImageFiles).subscribe({
+    next: ({ urls }) => {
+      this.editingImages = [...this.editingImages, ...urls];
+
+      this.newImageFiles = [];
+      this.newImagePreviews = [];
+
+      this.uploadingEditorImages = false;
+      this.infoMessage = `${urls.length} images uploaded successfully.`;
+      this.render();
+    },
+    error: () => {
+      this.uploadingEditorImages = false;
+      this.errorMessage = 'Failed to upload images.';
+      this.render();
+    },
+  });
+}
+
+
+
+saveImageColorChanges(p: InventoryProduct): void {
+  if (this.uploadingEditorImages) return;
+
+  const images = [...this.editingImages];
+
+  const colors = this.editingColors.map(color => ({
+    ...color,
+    images: color.images.filter(image => images.includes(image))
+  }));
+
+  this.inventory.update(p._id, {
+    imageUrl: images[0] ?? '',
+    images,
+    colors
+  }).subscribe({
+    next: () => {
+      p.imageUrl = images[0] ?? '';
+      p.images = images;
+      p.colors = colors;
+
+      this.infoMessage = 'Images and colors saved successfully.';
+      this.render();
+    },
+    error: () => {
+      this.errorMessage = 'Failed to save images and colors.';
+      this.render();
+    }
+  });
+}
+
+
+  
+save(p: InventoryProduct): void {
+  this.errorMessage = '';
+  this.infoMessage = '';
+
+  this.inventory
+    .update(p._id, {
+      title: p.title,
+      price: p.price,
+      stock: p.stock,
+      active: p.active,
+      imageUrl: p.imageUrl,
+      images: p.images ?? [],
+      colors: p.colors ?? [],
+      description: p.description,
+      sizes: p.sizes,
+    })
+    .subscribe({
+      next: () => {
+        this.infoMessage = 'Saved.';
+        this.render();
+      },
+      error: () => {
+        this.errorMessage = 'Failed to save changes.';
+        this.render();
+      },
+    });
+}
+
 
   remove(p: InventoryProduct): void {
     const ok = confirm(`Delete "${p.title}"?`);
@@ -212,14 +528,22 @@ export class AdminInventory implements OnInit, OnDestroy {
   }
 
   private resetForm(): void {
-    this.newTitle = '';
-    this.newPrice = 0;
-    this.newStock = 0;
-    this.newSizes = '';
-    this.newDescription = '';
-    this.newImageUrl = '';
-    this.newActive = true;
-  }
+  this.newTitle = '';
+  this.newPrice = 0;
+  this.newStock = 0;
+  this.newSizes = '';
+  this.newDescription = '';
+  this.newImageUrl = '';
+  this.newActive = true;
+
+  this.selectedImages = [];
+  this.imagePreviews = [];
+  this.uploadedImageUrls = [];
+  this.newColors = [];
+  this.colorName = '';
+  this.colorCode = '#000000';
+  this.selectedColorImages = [];
+}
 
   private render(): void {
     if (!this.destroyed) {

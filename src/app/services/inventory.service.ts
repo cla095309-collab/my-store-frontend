@@ -15,6 +15,7 @@ export interface CreateProductResponse {
 export class InventoryService {
   private readonly productsUrl: string;
   private readonly uploadUrl: string;
+  private readonly uploadImagesUrl: string;
 
   constructor(
     private http: HttpClient,
@@ -23,6 +24,7 @@ export class InventoryService {
     const base = apiBaseUrl.replace(/\/$/, '');
     this.productsUrl = `${base}/api/products`;
     this.uploadUrl = `${base}/api/uploads/image`;
+    this.uploadImagesUrl = `${base}/api/uploads/images`;
   }
 
   list(): Observable<InventoryProduct[]> {
@@ -45,5 +47,15 @@ export class InventoryService {
     const fd = new FormData();
     fd.append('image', file);
     return this.http.post<{ url: string }>(this.uploadUrl, fd);
+  }
+
+  uploadImages(files: File[]): Observable<{ urls: string[] }> {
+    const fd = new FormData();
+
+    files.forEach((file) => {
+      fd.append('images', file);
+    });
+
+    return this.http.post<{ urls: string[] }>(this.uploadImagesUrl, fd);
   }
 }

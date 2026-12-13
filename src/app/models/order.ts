@@ -5,6 +5,7 @@ export interface Order {
   address: string;
   product: string;
   size?: string;
+  color?: string;
   quantity?: number;
   price: number;
   status: 'pending' | 'confirmed' |  'delivered' | 'cancelled'| 'completed';
