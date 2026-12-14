@@ -1,6 +1,22 @@
 <h2>إتمام الطلب</h2>
 
-<div *ngIf="orderSuccess" class="success-message">   <span class="success-icon">✓</span>   <h3>تم استلام طلبك بنجاح!</h3>   <p>     شكراً لثقتك بنا. لقد استلمنا طلبك،     وسيتواصل معك فريقنا هاتفياً في أقرب وقت     لتأكيد الطلب والاتفاق على تفاصيل التوصيل.   </p> </div>
+<div *ngIf="orderSuccess" class="success-modal-overlay">
+  <div class="success-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>تم استلام طلبك بنجاح!</h3>
+
+    <p>
+      شكراً لثقتك بنا. لقد استلمنا طلبك،
+      وسيتواصل معك فريقنا هاتفياً في أقرب وقت
+      لتأكيد الطلب والاتفاق على تفاصيل التوصيل.
+    </p>
+
+    <button type="button" (click)="closeSuccessModal()">
+      حسناً
+    </button>
+  </div>
+</div>
 
 <form (ngSubmit)="submitOrder(form)" #form="ngForm">
 
@@ -33,17 +49,17 @@ required>
 
   <div *ngIf="order.address" class="address-preview">     <strong>عنوان التوصيل:</strong> {{ order.address }}   </div>
 
-<select name="size" [(ngModel)]="order.size" required>
-<option value="">اختر المقاس</option>
-<option *ngFor="let size of sizes" [value]="size">
-{{ size }}
-</option>
-</select>
+<div class="selected-size">
+  <strong>المقاس المختار:</strong>
+  <span>{{ selectedSize }}</span>
+</div>
 
   <div *ngIf="selectedColor" class="selected-color">     <strong>اللون المختار:</strong>     {{ selectedColor }}   </div>
 
-<input name="quantity" type="number"
-[(ngModel)]="order.quantity" placeholder="الكمية">
+<div class="quantity-input">
+  <strong>الكمية:</strong>
+  <span>{{ order.quantity }}</span>
+</div>
 
 <button type="submit" [disabled]="isSubmitting">
 {{ isSubmitting ? 'جارٍ إرسال الطلب...' : 'تأكيد الطلب' }}

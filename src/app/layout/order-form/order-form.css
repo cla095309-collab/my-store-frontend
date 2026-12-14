@@ -4,6 +4,7 @@ form {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  
 }
 
 input,
@@ -24,7 +25,7 @@ select {
 }
 
 select:invalid {
-  color: #777;
+  color: black;
 }
 
 input:focus-visible,
@@ -61,4 +62,276 @@ button:hover {
   font-size: 0.9rem;
   color: #333;
   border-left: 3px solid black;
+}
+
+
+/* ============================================================
+   SUCCESS MODAL — "Aurora" Edition
+   ============================================================ */
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---------- Backdrop ---------- */
+.success-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  direction: rtl;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(16, 185, 129, .20), transparent 58%),
+    rgba(6, 9, 18, .62);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  animation: overlayIn .35s ease both;
+}
+
+/* ---------- Card ---------- */
+.success-modal {
+  --angle: 0deg;                /* fallback when @property is unsupported */
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 42px 28px 30px;
+  border: 2px solid transparent;
+  border-radius: 26px;
+  text-align: center;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--angle),
+      #6366f1, #22d3ee, #10b981, #a3e635, #22d3ee, #6366f1) border-box;
+  box-shadow:
+    0 40px 90px -25px rgba(0, 0, 0, .55),
+    0 1px 0 rgba(255, 255, 255, .8) inset;
+  animation:
+    modalPop .6s cubic-bezier(.18, 1.5, .4, 1) both,
+    spinBorder 7s linear infinite;
+}
+
+/* soft top sheen inside the card */
+.success-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 50% -10%, rgba(99, 102, 241, .16), transparent 62%);
+  pointer-events: none;
+}
+
+/* ---------- Confetti ---------- */
+.confetti {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--c, #10b981);
+  opacity: 0;
+  animation: confettiBurst .95s cubic-bezier(.15, .85, .35, 1) .3s forwards;
+}
+
+.confetti i:nth-child(1)  { --x: -118px; --y: -58px;  --r: 210deg; --c: #6366f1; }
+.confetti i:nth-child(2)  { --x: -82px;  --y: -98px;  --r: -160deg; --c: #22d3ee; }
+.confetti i:nth-child(3)  { --x: -34px;  --y: -122px; --r: 260deg; --c: #10b981; }
+.confetti i:nth-child(4)  { --x: 32px;   --y: -118px; --r: -220deg; --c: #a3e635; }
+.confetti i:nth-child(5)  { --x: 84px;   --y: -92px;  --r: 180deg; --c: #f59e0b; }
+.confetti i:nth-child(6)  { --x: 120px;  --y: -46px;  --r: -240deg; --c: #ec4899; }
+.confetti i:nth-child(7)  { --x: 128px;  --y: 22px;   --r: 200deg; --c: #6366f1; }
+.confetti i:nth-child(8)  { --x: 96px;   --y: 74px;   --r: -190deg; --c: #10b981; }
+.confetti i:nth-child(9)  { --x: 40px;   --y: 104px;  --r: 250deg; --c: #22d3ee; }
+.confetti i:nth-child(10) { --x: -44px;  --y: 102px;  --r: -200deg; --c: #f59e0b; }
+.confetti i:nth-child(11) { --x: -98px;  --y: 70px;   --r: 230deg; --c: #a3e635; }
+.confetti i:nth-child(12) { --x: -126px; --y: 16px;   --r: -170deg; --c: #ec4899; }
+.confetti i:nth-child(13) { --x: -16px;  --y: -138px; --r: 300deg; --c: #6366f1; }
+.confetti i:nth-child(14) { --x: 58px;   --y: 112px;  --r: -260deg; --c: #10b981; }
+
+/* ---------- Icon ---------- */
+.success-icon {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #ffffff, #e9fbf1 58%, #d6f4e4);
+  box-shadow:
+    0 12px 28px -10px rgba(16, 185, 129, .6),
+    0 0 0 1px rgba(16, 185, 129, .16) inset;
+  animation: iconPop .55s cubic-bezier(.2, 1.6, .4, 1) .12s both;
+}
+
+/* pulsing rings */
+.success-icon::before,
+.success-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(16, 185, 129, .55);
+  animation: ringPulse 2.4s ease-out 1.1s infinite;
+}
+.success-icon::after { animation-delay: 2.3s; }
+
+/* ---------- SVG check ---------- */
+.success-check {
+  width: 46px;
+  height: 46px;
+  overflow: visible;
+}
+
+.check-circle,
+.check-mark {
+  fill: none;
+  stroke: #10b981;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check-circle {
+  stroke-width: 3;
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  animation: drawCircle .7s cubic-bezier(.65, 0, .45, 1) .28s forwards;
+}
+
+.check-mark {
+  stroke-width: 4;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: drawCheck .45s cubic-bezier(.65, 0, .45, 1) .8s forwards;
+}
+
+/* ---------- Text ---------- */
+.success-modal h3 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 12px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  background: linear-gradient(120deg, #0f172a 20%, #10b981 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: riseIn .5s ease .38s both;
+}
+
+.success-modal p {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 26px;
+  color: #5b6472;
+  font-size: .95rem;
+  line-height: 1.85;
+  animation: riseIn .5s ease .48s both;
+}
+
+/* ---------- Button ---------- */
+.success-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 200px;
+  padding: 14px 26px;
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  box-shadow: 0 14px 28px -12px rgba(15, 23, 42, .85);
+  transition: transform .18s ease, box-shadow .18s ease;
+  animation: riseIn .5s ease .58s both;
+}
+
+.success-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent);
+  transform: skewX(-20deg);
+  animation: shine 3.2s ease-in-out 1.3s infinite;
+}
+
+.success-btn:hover  { transform: translateY(-2px); box-shadow: 0 20px 36px -14px rgba(15, 23, 42, .95); }
+.success-btn:active { transform: translateY(0) scale(.98); }
+.success-btn:focus-visible { outline: 3px solid #10b981; outline-offset: 3px; }
+
+/* ---------- Keyframes ---------- */
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes modalPop {
+  0%   { opacity: 0; transform: translateY(34px) scale(.9); }
+  100% { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+@keyframes iconPop {
+  0%   { opacity: 0; transform: scale(.35) rotate(-25deg); }
+  100% { opacity: 1; transform: scale(1)   rotate(0); }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawCircle { to { stroke-dashoffset: 0; } }
+@keyframes drawCheck  { to { stroke-dashoffset: 0; } }
+
+@keyframes ringPulse {
+  0%   { transform: scale(1);   opacity: .7; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+@keyframes confettiBurst {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(.2) rotate(0deg); }
+  60%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1); }
+}
+
+@keyframes shine {
+  0%, 55% { left: -120%; }
+  100%    { left: 165%; }
+}
+
+@keyframes spinBorder { to { --angle: 360deg; } }
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .success-modal-overlay *,
+  .success-modal-overlay *::before,
+  .success-modal-overlay *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .confetti { display: none; }
+  .check-circle,
+  .check-mark { stroke-dashoffset: 0; }
 }

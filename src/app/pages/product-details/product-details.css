@@ -56,7 +56,7 @@ body {
   height: 40px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 1.1rem;
+  font-size: 1.9rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -161,9 +161,27 @@ body {
 }
 
 /* معلومات المنتج */
-.product-info h1 { font-size: 1.5rem; margin: 0 0 10px 0; }
+.product-info h1 { font-size: 6.5rem; margin: 0 0 10px 0; color:  #6b21a8;}
 .rating { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
-.stars { color: #fbbf24; }
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  direction: ltr;
+  color: #fbbf24;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.star {
+  display: inline-block;
+  font-family: Arial, sans-serif;
+}
+.star-half {
+  background: linear-gradient(90deg, #fbbf24 50%, rgba(251, 191, 36, 0.25) 50%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 .rating-text { color: #6b7280; font-size: 0.9rem; }
 
 .price-section { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
@@ -173,13 +191,13 @@ body {
 .description { color: #6b7280; line-height: 1.5; font-size: 0.95rem; margin-bottom: 20px; }
 
 /* الخيارات */
-.option-group { display: flex; align-items: center; margin-bottom: 15px; gap: 15px; }
-.option-label { font-weight: bold; width: 80px; color: #4b5563; }
+.option-group { display: flex; align-items: center; margin-bottom: 15px; gap: 15px;color: #6b21a8; }
+.option-label { font-weight: bold; width: 80px; color:  #6b21a8; }
 .colors { display: flex; gap: 10px; }
 .color-circle { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: 0 0 0 1px #e5e7eb; }
 .color-circle.active { border-color: white; box-shadow: 0 0 0 3px #8b5cf6; }
 .sizes { display: flex; gap: 10px; }
-.size-btn { background: white; border: 1px solid #e5e7eb; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; color: #4b5563; }
+.size-btn { background: white; border: 1px solid #e5e7eb; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; color:black; }
 .size-btn.active { background: #8b5cf6; color: white; border-color: #8b5cf6; }
 .quantity-control { display: flex; align-items: center; gap: 15px; border: 1px solid #e5e7eb; border-radius: 20px; padding: 5px 15px; }
 .quantity-control button { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #8b5cf6; }
@@ -208,7 +226,7 @@ body {
 
 /* الفورم */
 .order-form-wrapper {
-  background: #f9fafb;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid #e5e7eb;
   border-radius: 20px;
   padding: 15px;

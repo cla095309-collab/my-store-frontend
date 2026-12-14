@@ -896,6 +896,13 @@ ngOnChanges(changes: SimpleChanges): void {
     this.order.address = `${this.selectedCity} - ${this.selectedMunicipality}`;
   }
 
+//====================
+//close the success modal
+//====================
+  closeSuccessModal(): void {
+  this.orderSuccess = false;
+}
+
   submitOrder(form: NgForm) {
     
     if (form.invalid) {
