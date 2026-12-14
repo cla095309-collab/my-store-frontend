@@ -335,3 +335,34 @@ button:hover {
   .check-circle,
   .check-mark { stroke-dashoffset: 0; }
 }
+
+
+/* ---------- Mobile Bottom Sheet ---------- */
+@media (max-width: 600px) {
+  .success-modal-overlay {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .success-modal {
+    width: 100%;
+    max-width: none;
+    border-radius: 26px 26px 0 0;
+    padding: 35px 24px calc(25px + env(safe-area-inset-bottom));
+    animation: mobileSlideUp .5s cubic-bezier(.18, 1.2, .4, 1) both,
+               spinBorder 7s linear infinite;
+  }
+}
+
+@keyframes mobileSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

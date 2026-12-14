@@ -161,7 +161,7 @@ body {
 }
 
 /* معلومات المنتج */
-.product-info h1 { font-size: 6.5rem; margin: 0 0 10px 0; color:  #6b21a8;}
+.product-info h1 { font-size: 2.1rem; margin: 0 0 10px 0; color:  #6b21a8;}
 .rating { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
 .stars {
   display: inline-flex;
