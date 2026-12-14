@@ -17,8 +17,9 @@ button {
   border-radius: 8px;
   border: 1px solid #ccc;
   font: inherit;
-  color: black;
+  color:  #020202;
   font-size: 1.3rem;
+  background: white;
 }
 
 select {
