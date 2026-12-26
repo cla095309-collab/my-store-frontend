@@ -5,7 +5,7 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   factory: () => {
     const fromWindow = (globalThis as any).__API_BASE_URL__;
     if (typeof fromWindow === 'string' && fromWindow.trim() !== '') return fromWindow.trim();
-    return 'http://localhost:3000/';
+    return 'https://my-store-backend-vfoj.onrender.com/';
   },
 });
 

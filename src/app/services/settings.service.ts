@@ -27,7 +27,7 @@ export interface StoreSettings {
 })
 export class SettingsService {
 
-  private apiUrl = 'http://localhost:3000/api/settings';
+  private apiUrl = 'https://my-store-backend-vfoj.onrender.com/api/settings';
 
   constructor(private http: HttpClient) {}
 
