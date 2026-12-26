@@ -1,77 +1,241 @@
-<h2>إتمام الطلب</h2>
+<div class="order-page">
+  <div class="order-shell">
 
-<div *ngIf="orderSuccess" class="success-modal-overlay">
-  <div class="success-modal">
-    <div class="success-icon">✓</div>
+    <!-- ================= HEADER ================= -->
+    <header class="order-header">
+      <h2>{{ translateService.translate('placeOrder') }}</h2>
+    </header>
 
-    <h3>تم استلام طلبك بنجاح!</h3>
+    <!-- ================= SUCCESS MODAL ================= -->
+    <div *ngIf="orderSuccess" class="success-modal-overlay">
+      <div class="success-modal">
+        <div class="success-icon">✓</div>
 
-    <p>
-      شكراً لثقتك بنا. لقد استلمنا طلبك،
-      وسيتواصل معك فريقنا هاتفياً في أقرب وقت
-      لتأكيد الطلب والاتفاق على تفاصيل التوصيل.
-    </p>
+        <h3>{{ translateService.translate('orderSuccessTitle') }}</h3>
 
-    <button type="button" (click)="closeSuccessModal()">
-      حسناً
-    </button>
+        <p>
+          {{ translateService.translate('orderSuccessMessage') }}
+        </p>
+
+        <button type="button" class="success-btn" (click)="closeSuccessModal()">
+          {{ translateService.translate('ok') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= FORM ================= -->
+    <form (ngSubmit)="submitOrder(form)" #form="ngForm" class="order-form">
+
+      <!-- CUSTOMER INFO -->
+      <section class="form-block">
+        <div class="form-row">
+          <input
+            class="inp"
+            name="customerName"
+            [(ngModel)]="order.customerName"
+            [placeholder]="translateService.translate('fullName')"
+            required
+          />
+
+          <input
+            class="inp"
+            name="phone"
+            [(ngModel)]="order.phone"
+            [placeholder]="translateService.translate('phoneNumber')"
+            required
+            minlength="10"
+          />
+        </div>
+
+        <div class="form-row">
+          <select
+            class="inp"
+            name="city"
+            [(ngModel)]="selectedCity"
+            (ngModelChange)="onCityChange()"
+            required
+          >
+            <option value="">{{ translateService.translate('selectWilaya') }}</option>
+            <option *ngFor="let city of algeriaCities" [value]="city.value">
+              {{ city.label }}
+            </option>
+          </select>
+
+          <select
+            class="inp"
+            *ngIf="selectedCity && municipalities.length > 0"
+            name="municipality"
+            [(ngModel)]="selectedMunicipality"
+            (ngModelChange)="onMunicipalityChange()"
+            required
+          >
+            <option value="">{{ translateService.translate('selectMunicipality') }}</option>
+            <option *ngFor="let municipality of municipalities"
+              [value]="getMunicipalityValue(municipality)">
+              {{ getMunicipalityLabel(municipality) }}
+            </option>
+          </select>
+        </div>
+      </section>
+
+      <!-- DELIVERY -->
+      <section class="form-block">
+        <label class="block-title">
+          {{ translateService.translate('deliveryType') }}
+        </label>
+
+        <select
+          class="inp"
+          [(ngModel)]="shippingType"
+          name="shippingType"
+          (ngModelChange)="onShippingTypeChange()"
+          required
+        >
+          <option value="home">{{ translateService.translate('homeDelivery') }}</option>
+          <option value="desk">{{ translateService.translate('stopDesk') }}</option>
+        </select>
+
+        <div *ngIf="order.address" class="address-preview">
+          <strong>{{ translateService.translate('deliveryAddress') }}:</strong>
+          {{ displayedAddress }}
+        </div>
+      </section>
+
+      <!-- PRODUCT CHIPS -->
+      <section class="product-info">
+        <div class="info-item">
+          <span class="info-label">{{ translateService.translate('selectedSize') }}</span>
+          <span class="info-value">{{ selectedSize }}</span>
+        </div>
+
+        <div class="info-item" *ngIf="selectedColor">
+          <span class="info-label">{{ translateService.translate('selectedColor') }}</span>
+          <span class="info-value">{{ selectedColor }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">{{ translateService.translate('quantity') }}</span>
+          <span class="info-value">{{ order.quantity }}</span>
+        </div>
+      </section>
+
+      <!-- PRICE SUMMARY -->
+      <section class="price-summary">
+        <div class="price-row">
+          <span>{{ translateService.translate('unitPrice') }}</span>
+          <strong>{{ order.price }} {{translateService.translate('currency')}}</strong>
+        </div>
+
+        <div class="price-row">
+          <span>{{ translateService.translate('productsTotal') }}</span>
+          <strong>{{ order.price * (order.quantity ?? 1) }} {{translateService.translate('currency')}}</strong>
+        </div>
+
+        <div class="price-row">
+          <span>{{ translateService.translate('shippingPrice') }}</span>
+          <strong>{{ shippingPrice }} {{translateService.translate('currency')}}</strong>
+        </div>
+
+        <div class="price-total">
+          <span>{{ translateService.translate('finalTotal') }}</span>
+          <strong>{{ order.price * (order.quantity ?? 1) + shippingPrice }} {{translateService.translate('currency')}}</strong>
+        </div>
+      </section>
+
+      <!-- SUBMIT -->
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting">
+        {{ isSubmitting ? translateService.translate('submitting') : translateService.translate('confirmOrder') }}
+      </button>
+
+      <p class="form-error" *ngIf="form.submitted && form.invalid">
+        {{ translateService.translate('fillRequiredFields') }}
+      </p>
+
+      <p class="form-error"
+        *ngIf="form.submitted && (!selectedCity || !selectedMunicipality)">
+        {{ translateService.translate('selectWilayaMunicipality') }}
+      </p>
+
+    </form>
   </div>
 </div>
 
-<form (ngSubmit)="submitOrder(form)" #form="ngForm">
+<!-- ================= CONFIRMATION MODAL ================= -->
+<div class="confirmation-overlay" *ngIf="showConfirmationModal">
+  <div class="confirmation-modal">
 
-<input name="customerName" [(ngModel)]="order.customerName"
-placeholder="الاسم الكامل" required>
+    <div class="confirm-head">
+      <h2>{{ translateService.translate('confirmOrder') }}</h2>
+      <p>{{ translateService.translate('reviewOrder') }}</p>
+    </div>
 
-<input name="phone" [(ngModel)]="order.phone"
-placeholder="رقم الهاتف" required minlength="10">
+    <div class="confirm-card">
+      <h3>{{ translateService.translate('customerInformation') }}</h3>
+      <p><strong>{{ translateService.translate('fullName') }}:</strong> <span>{{ order.customerName }}</span></p>
+      <p><strong>{{ translateService.translate('phoneNumber') }}:</strong> <span>{{ order.phone }}</span></p>
+      <p>
+  <strong>{{ translateService.translate('selectWilaya') }}:</strong>
+  <span>{{ displayedWilaya }}</span>
+</p>
 
-<select name="city" [(ngModel)]="selectedCity"
-(ngModelChange)="onCityChange()" required>
-<option value="">اختر الولاية</option>
-<option *ngFor="let city of algeriaCities" [value]="city.value">
-  {{ city.label }}
-</option>
-</select>
+<p>
+  <strong>{{ translateService.translate('selectMunicipality') }}:</strong>
+  <span>{{ displayedMunicipality }}</span>
+</p>
 
-<select
-*ngIf="selectedCity && municipalities.length > 0"
-name="municipality"
-[(ngModel)]="selectedMunicipality"
-(ngModelChange)="onMunicipalityChange()"
-required>
-<option value="">اختر البلدية</option>
-<option *ngFor="let municipality of municipalities"
-        [value]="getMunicipalityValue(municipality)">
-  {{ getMunicipalityLabel(municipality) }}
-</option>
-</select>
+<p>
+  <strong>{{ translateService.translate('address') }}:</strong>
+  <span>{{ displayedAddress }}</span>
+</p>
+    </div>
 
-  <div *ngIf="order.address" class="address-preview">     <strong>عنوان التوصيل:</strong> {{ order.address }}   </div>
+    <div class="confirm-card">
+      <h3>{{ translateService.translate('productInformation') }}</h3>
+      <p><strong>{{ translateService.translate('product') }}:</strong> <span>{{ order.product }}</span></p>
+      <p><strong>{{ translateService.translate('size') }}:</strong> <span>{{ order.size }}</span></p>
+      <p><strong>{{ translateService.translate('quantity') }}:</strong> <span>{{ order.quantity }}</span></p>
+      <p><strong>{{ translateService.translate('unitPrice') }}:</strong> <span>{{ order.price }} {{translateService.translate('currency')}}</span></p>
+    </div>
 
-<div class="selected-size">
-  <strong>المقاس المختار:</strong>
-  <span>{{ selectedSize }}</span>
+    <div class="confirm-card">
+      <h3>{{ translateService.translate('deliveryInformation') }}</h3>
+      <p>
+        <strong>{{ translateService.translate('deliveryType') }}:</strong>
+        <span>
+          {{ shippingType === 'home' ? translateService.translate('homeDelivery') : translateService.translate('stopDesk') }}
+        </span>
+      </p>
+      <p><strong>{{ translateService.translate('shippingPrice') }}:</strong> <span>{{ shippingPrice }} {{translateService.translate('currency')}}</span></p>
+    </div>
+
+    <div class="confirm-card confirm-card--total">
+      <h3>{{ translateService.translate('orderSummary') }}</h3>
+      <p>
+        <strong>{{ translateService.translate('productsTotal') }}:</strong>
+        <span>{{ order.price * (order.quantity ?? 1) }} {{translateService.translate('currency')}}</span>
+      </p>
+    </div>
+
+    <h2 class="final-total">
+      {{ translateService.translate('finalTotal') }}: {{ confirmedOrderTotal }} {{translateService.translate('currency')}}
+    </h2>
+
+    <div class="confirmation-actions">
+      <button
+        type="button"
+        class="edit-order-btn"
+        (click)="showConfirmationModal = false">
+        {{ translateService.translate('editOrder') }}
+      </button>
+
+      <button
+        type="button"
+        class="confirm-order-btn"
+        [disabled]="isSubmitting"
+        (click)="confirmOrder(form)">
+        {{ isSubmitting ? translateService.translate('submitting') : translateService.translate('confirmOrder') }}
+      </button>
+    </div>
+
+  </div>
 </div>
-
-  <div *ngIf="selectedColor" class="selected-color">     <strong>اللون المختار:</strong>     {{ selectedColor }}   </div>
-
-<div class="quantity-input">
-  <strong>الكمية:</strong>
-  <span>{{ order.quantity }}</span>
-</div>
-
-<button type="submit" [disabled]="isSubmitting">
-{{ isSubmitting ? 'جارٍ إرسال الطلب...' : 'تأكيد الطلب' }}
-</button>
-
-  <p class="form-error" *ngIf="form.submitted && form.invalid">
-    يرجى ملء جميع الحقول المطلوبة.
-  </p>
-
-  <p class="form-error"
-    *ngIf="form.submitted && (!selectedCity || !selectedMunicipality)">
-    يرجى اختيار الولاية والبلدية.
-  </p>
-
-</form>

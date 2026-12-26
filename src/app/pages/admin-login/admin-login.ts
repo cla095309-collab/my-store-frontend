@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { TranslateService } from '../../services/translate.service';
 
 @Component({
   selector: 'app-admin-login',
@@ -22,7 +23,8 @@ export class AdminLogin implements OnDestroy {
   constructor(
     private auth: AuthService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public translateService: TranslateService
   ) {}
 
   ngOnDestroy(): void {
@@ -36,7 +38,7 @@ export class AdminLogin implements OnDestroy {
     const email = this.email.trim();
     const password = this.password;
     if (!email || !password) {
-      this.errorMessage = 'Email and password are required.';
+      this.errorMessage = this.translateService.translate('loginRequired');
       return;
     }
 
@@ -49,7 +51,7 @@ export class AdminLogin implements OnDestroy {
       },
       error: () => {
         this.isLoading = false;
-        this.errorMessage = 'Invalid credentials.';
+        this.errorMessage = this.translateService.translate('invalidCredentials');
         this.render();
       },
     });

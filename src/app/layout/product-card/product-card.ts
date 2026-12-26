@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Product } from '../../models/product';
 import { OrderForm } from '../order-form/order-form';
 import { API_BASE_URL } from '../../config/api-base-url';
+import { TranslateService } from '../../services/translate.service';
 
 @Component({
   selector: 'app-product-card',
@@ -17,7 +18,10 @@ export class ProductCard {
 
   private readonly backendBase: string;
 
-  constructor(@Inject(API_BASE_URL) apiBaseUrl: string) {
+  constructor(
+    @Inject(API_BASE_URL) apiBaseUrl: string,
+    public translateService: TranslateService
+  ) {
     this.backendBase = apiBaseUrl.replace(/\/$/, '');
   }
 

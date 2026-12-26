@@ -9,17 +9,17 @@
   grid-template-columns: 1fr 1fr;
   gap: 28px;
   padding: 22px;
-  background: #fffdf9;
-  border: 1px solid #eee6d9;
-  border-radius: 16px;
-  box-shadow: 0 8px 25px rgba(74, 55, 35, 0.07);
-  color: #44372b;
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  background: var(--theme-color-fffdf9);
+  border: 1px solid var(--theme-color-eee6d9);
+  border-radius: var(--radius-lg);
+  box-shadow:var(--shadow-product-card-1);
+  color: var(--theme-color-44372b);
+  transition: box-shadow var(--transition-normal) ease, transform var(--transition-normal) ease;
 }
 
 .product-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(74, 55, 35, 0.12);
+  box-shadow:var(--shadow-product-card-2);
 }
 
 /* Product image */
@@ -28,8 +28,8 @@
   width: 100%;
   min-height: 360px;
   overflow: hidden;
-  border-radius: 12px;
-  background: #f4efe7;
+  border-radius: var(--radius-md);
+  background: var(--theme-color-f4efe7);
 }
 
 .product-image img {
@@ -38,7 +38,7 @@
   min-height: 360px;
   display: block;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform var(--transition-slower) ease;
 }
 
 .product-card:hover .product-image img {
@@ -55,7 +55,7 @@
 
 .product-details h2 {
   margin: 0 0 14px;
-  color: #493729;
+  color: var(--theme-color-493729);
   font-size: 26px;
   font-weight: 600;
   line-height: 1.4;
@@ -63,14 +63,14 @@
 
 .description {
   margin: 0 0 20px;
-  color: #8a7c6e;
+  color: var(--theme-color-8a7c6e);
   font-size: 15px;
   line-height: 1.8;
 }
 
 .price {
   margin-bottom: 22px;
-  color: #a17b43;
+  color: var(--theme-color-a17b43);
   font-size: 25px;
   font-weight: 700;
 }
@@ -78,7 +78,7 @@
 .order-section {
   margin-top: auto;
   padding-top: 20px;
-  border-top: 1px solid #eee6d9;
+  border-top: 1px solid var(--theme-color-eee6d9);
 }
 
 /* Mobile */
@@ -88,7 +88,7 @@
     grid-template-columns: 1fr;
     gap: 18px;
     padding: 14px;
-    border-radius: 13px;
+    border-radius: var(--radius-13px);
   }
 
   .product-image {

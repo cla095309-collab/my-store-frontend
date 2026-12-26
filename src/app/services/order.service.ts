@@ -40,8 +40,8 @@ export class OrderService {
   }
 
   getOrderById(id: string): Observable<Order> {
-    return this.http.get<Order>(`https://my-store-backend-vfoj.onrender.com/api/orders/${id}`);
-  }
+  return this.http.get<Order>(`${this.apiUrl}/${id}`);
+}
 
   downloadOrderPdf(id: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/${id}/pdf`, { responseType: 'blob' });

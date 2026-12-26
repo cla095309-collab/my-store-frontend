@@ -1,5 +1,8 @@
+
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { AnalyticsService } from './analytics.service';
 import { API_BASE_URL } from '../config/api-base-url';
 
@@ -8,98 +11,233 @@ import { API_BASE_URL } from '../config/api-base-url';
 })
 export class VisitTrackingService {
   private readonly visitIdKey = 'visit_id';
+  private readonly lastActivityKey = 'visit_last_activity';
+private readonly sessionTimeout = 30 * 60 * 1000;
   private started = false;
   private ended = false;
   private readonly apiBaseUrl: string;
+  private listenersAttached = false;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: object,
     private analyticsService: AnalyticsService,
+    private router: Router,
     @Inject(API_BASE_URL) apiBaseUrl: string
   ) {
     this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
+
     if (isPlatformBrowser(this.platformId)) {
-      this.start();
+      this.router.events
+        .pipe(filter(event => event instanceof NavigationEnd))
+        .subscribe(event => {
+          const url = (event as NavigationEnd).urlAfterRedirects;
+          const path = url.split('?')[0].split('#')[0];
+
+          if (path.startsWith('/admin')) {
+            this.endVisit();
+          } else {
+            this.start();
+          }
+        });
     }
   }
 
   start(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-    if (this.started) return;
+  if (!isPlatformBrowser(this.platformId)) return;
+  if (this.started) return;
 
+  this.started = true;
+  this.ended = false;
+
+  const existing = sessionStorage.getItem(this.visitIdKey);
+  const lastActivity = Number(
+    sessionStorage.getItem(this.lastActivityKey) || 0
+  );
+
+  // Reuse the current visit if the session is still active
+  if (
+    existing &&
+    lastActivity &&
+    Date.now() - lastActivity < this.sessionTimeout
+  ) {
+    sessionStorage.setItem(
+      this.lastActivityKey,
+      Date.now().toString()
+    );
+
+    this.attachEndListeners();
+    return;
+  }
+
+  // End the old visit if the session expired
+  if (existing) {
+    this.endVisit();
     this.started = true;
+    this.ended = false;
+  }
 
-    const existing = sessionStorage.getItem(this.visitIdKey);
-    if (existing) {
+  const source = this.getTrafficSource();
+  localStorage.setItem('traffic_source', source);
+
+  const payload = {
+    country: this.getCountry(),
+    device: this.getDevice(),
+    source,
+    referrer: this.getReferrer(),
+  };
+
+  this.analyticsService.startVisit(payload).subscribe({
+    next: ({ visitId }) => {
+      sessionStorage.setItem(this.visitIdKey, visitId);
+      sessionStorage.setItem(
+        this.lastActivityKey,
+        Date.now().toString()
+      );
+
+      this.started = true;
+      this.ended = false;
+
       this.attachEndListeners();
-      return;
-    }
-
-    const payload = {
-      country: this.getCountry(),
-      device: this.getDevice(),
-    };
-
-    this.analyticsService.startVisit(payload).subscribe({
-      next: ({ visitId }) => {
-        sessionStorage.setItem(this.visitIdKey, visitId);
-        this.attachEndListeners();
-      },
-      error: () => {
-        // Ignore tracking errors
-      },
-    });
-  }
-
+    },
+    error: () => {
+      this.started = false;
+    },
+  });
+}
   private attachEndListeners(): void {
-    const end = () => this.endVisit();
+  if (this.listenersAttached) return;
 
-    // More reliable than beforeunload/unload in modern browsers.
-    window.addEventListener('pagehide', end);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') end();
-    });
-  }
+  this.listenersAttached = true;
 
-  private endVisit(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-    if (this.ended) return;
-
-    const visitId = sessionStorage.getItem(this.visitIdKey);
-    if (!visitId) return;
-
-    this.ended = true;
-
-    // Use fetch keepalive for best effort delivery during page close/navigation.
-    try {
-      fetch(`${this.apiBaseUrl}/api/visit/end`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ visitId }),
-        keepalive: true,
-      });
-    } catch {
-      // Fallback to HttpClient (may be cancelled on unload)
-      this.analyticsService.endVisit(visitId).subscribe({ error: () => {} });
+  // Update activity time when the user interacts
+  const updateActivity = () => {
+    if (sessionStorage.getItem(this.visitIdKey)) {
+      sessionStorage.setItem(
+        this.lastActivityKey,
+        Date.now().toString()
+      );
     }
+  };
+
+  window.addEventListener('click', updateActivity);
+  window.addEventListener('keydown', updateActivity);
+  window.addEventListener('scroll', updateActivity);
+  window.addEventListener('touchstart', updateActivity);
+
+  // Do not end the visit when switching tabs or navigating
+  window.addEventListener('pagehide', () => {
+    updateActivity();
+  });
+}
+  private endVisit(): void {
+  if (!isPlatformBrowser(this.platformId)) return;
+  if (this.ended) return;
+
+  const visitId = sessionStorage.getItem(this.visitIdKey);
+
+  if (!visitId) {
+    this.started = false;
+    return;
   }
 
+  this.ended = true;
+  this.started = false;
+
+  sessionStorage.removeItem(this.visitIdKey);
+  sessionStorage.removeItem(this.lastActivityKey);
+
+  fetch(`${this.apiBaseUrl}/api/visit/end`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ visitId }),
+    keepalive: true,
+  }).catch(() => {
+    this.analyticsService.endVisit(visitId).subscribe({
+      error: () => {},
+    });
+  });
+}
   private getDevice(): string {
     const ua = navigator.userAgent.toLowerCase();
+
     if (ua.includes('ipad') || ua.includes('tablet')) return 'tablet';
-    if (ua.includes('mobi') || ua.includes('mobile') || ua.includes('android') || ua.includes('iphone')) {
+
+    if (
+      ua.includes('mobi') ||
+      ua.includes('mobile') ||
+      ua.includes('android') ||
+      ua.includes('iphone')
+    ) {
       return 'mobile';
     }
+
     return 'desktop';
   }
 
   private getCountry(): string {
-    // Best-effort only (no external geo lookup): returns region code from locale when available.
     const lang = navigator.language || '';
     const parts = lang.split('-');
-    if (parts.length >= 2 && parts[1]) return parts[1].toUpperCase();
+
+    if (parts.length >= 2 && parts[1]) {
+      return parts[1].toUpperCase();
+    }
+
     return 'Unknown';
   }
+
+
+private getTrafficSource(): string {
+  const params = new URLSearchParams(window.location.search);
+  const utmSource = params.get('utm_source')?.toLowerCase();
+
+  // 1. UTM has the highest priority
+  const source = utmSource || document.referrer;
+  const value = source.toLowerCase();
+
+  if (value.includes('facebook') || value.includes('fb')) return 'Facebook';
+  if (value.includes('tiktok')) return 'TikTok';
+  if (value.includes('instagram')) return 'Instagram';
+  if (value.includes('google')) return 'Google';
+  if (value.includes('youtube')) return 'YouTube';
+
+  // 2. If no external source was detected, keep the previous source
+  const savedSource = localStorage.getItem('traffic_source');
+
+  if (savedSource) {
+    return savedSource;
+  }
+
+  // 3. If it's a first visit without a known source
+  if (!source) return 'Direct';
+
+  return 'Other';
 }
+
+
+private getReferrer(): string {
+  const referrer = document.referrer;
+
+  if (!referrer) return 'Direct';
+
+  try {
+    const url = new URL(referrer);
+
+    // Ignore navigation inside the same store
+    if (url.origin === window.location.origin) {
+      return 'Direct';
+    }
+
+    return url.hostname.toLowerCase();
+  } catch {
+    return 'Direct';
+  }
+}
+
+
+
+  
+}
+
+

@@ -1,293 +1,465 @@
 <div class="dashboard-wrapper">
-  <!-- شريط الأدوات العلوي -->
+
+  <div
+  *ngIf="toastMessage"
+  class="save-toast"
+  [class.save-toast--error]="toastType === 'error'"
+  [class.save-toast--success]="toastType === 'success'"
+  [attr.role]="toastType === 'error' ? 'alert' : 'status'"
+  aria-live="polite"
+>
+  <span class="save-toast__icon">
+    {{ toastType === 'success' ? '✓' : '!' }}
+  </span>
+
+  <span class="save-toast__message">{{ toastMessage }}</span>
+
+  <button
+    type="button"
+    class="save-toast__close"
+    (click)="closeToast()"
+    aria-label="Close notification"
+  >
+    ×
+  </button>
+</div>
+
+  <!-- ================= TOOLBAR (sticky) ================= -->
   <header class="toolbar">
     <div class="toolbar-left">
       <a routerLink="/admin" class="back-link">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        Back to Dashboard
+        {{ translateService.translate('backToDashboard') }}
       </a>
-      <h1>Inventory Management</h1>
+      <h1>{{ translateService.translate('inventoryManagement') }}</h1>
     </div>
-    <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="isLoading || creating || uploading">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-      Refresh
-    </button>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="isLoading || creating || uploading">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        {{ translateService.translate('refresh') }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="toggleCreateForm()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        {{ translateService.translate('addNewProduct') }}
+      </button>
+    </div>
   </header>
 
-  <!-- رسائل التنبيه -->
-  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
-  <div *ngIf="infoMessage" class="alert alert-success">{{ infoMessage }}</div>
-
-  <!-- بطاقة إضافة منتج جديد -->
-  <section class="card create-card">
-    <div class="card-header">
-      <h2>Add New Product</h2>
-      <p>Fill in the details below to add a new item to your inventory.</p>
-    </div>
-
-    <div class="form-layout">
-      <!-- الصف الأول -->
-      <div class="form-row">
-        <label class="input-group">
-          <span class="label">Product Title</span>
-          <input type="text" [(ngModel)]="newTitle" [disabled]="creating" placeholder="e.g. Elegant Blazer" />
-        </label>
-        <label class="input-group">
-          <span class="label">Price (DA)</span>
-          <input type="number" [(ngModel)]="newPrice" [disabled]="creating" placeholder="0.00" />
-        </label>
-        <label class="input-group">
-          <span class="label">Stock Quantity</span>
-          <input type="number" [(ngModel)]="newStock" [disabled]="creating" placeholder="0" />
-        </label>
-      </div>
-
-      <!-- الصف الثاني -->
-      <div class="form-row">
-        <label class="input-group full-width">
-          <span class="label">Sizes (comma separated)</span>
-          <input type="text" [(ngModel)]="newSizes" [disabled]="creating" placeholder="S, M, L, XL" />
-        </label>
-        <label class="input-group full-width">
-          <span class="label">Description</span>
-          <input type="text" [(ngModel)]="newDescription" [disabled]="creating" placeholder="A short description of the product..." />
-        </label>
-      </div>
-
-      <div class="form-divider"></div>
-
-      <!-- قسم الصور -->
-      <div class="media-section">
-        <h3>Product Images</h3>
-        <div class="upload-area">
-          <input type="file" accept="image/*" multiple (change)="onPickImages($event)" [disabled]="uploading || creating" class="file-input" id="file-upload" />
-          <label for="file-upload" class="upload-label">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            Click to select images
-          </label>
-        </div>
-
-        <div class="image-preview-grid" *ngIf="imagePreviews.length > 0">
-          <div class="image-preview-item" *ngFor="let image of imagePreviews; let i = index">
-            <img [src]="image" [alt]="'Product image ' + (i + 1)" />
-            <button type="button" class="btn-remove-image" (click)="removeSelectedImage(i)" [disabled]="creating || uploading">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-primary mt-2" (click)="uploadSelectedImages()" [disabled]="selectedImages.length === 0 || uploading || creating">
-          {{ uploading ? 'Uploading...' : 'Upload Images' }}
-        </button>
-      </div>
-
-      <!-- قسم الألوان -->
-      <div class="media-section">
-        <h3>Product Colors</h3>
-        <div class="color-picker-row">
-          <label class="input-group">
-            <span class="label">Color Name</span>
-            <input type="text" [(ngModel)]="colorName" [disabled]="creating || uploading" placeholder="e.g. Navy Blue" />
-          </label>
-          <label class="input-group color-code-input">
-            <span class="label">Color Code</span>
-            <input type="color" [(ngModel)]="colorCode" [disabled]="creating || uploading" />
-          </label>
-          <button type="button" class="btn btn-secondary" (click)="addColor()" [disabled]="creating || uploading">Add Color</button>
-        </div>
-
-        <p class="hint">Select images for this color from the uploaded gallery:</p>
-        <div class="color-image-selection" *ngIf="uploadedImageUrls.length > 0">
-          <div class="color-image-option" *ngFor="let image of uploadedImageUrls" [class.selected]="selectedColorImages.includes(image)" (click)="toggleColorImage(image)">
-            <img [src]="resolveImageUrl(image)" alt="Color image" />
-            <div class="check-indicator" *ngIf="selectedColorImages.includes(image)">✓</div>
-          </div>
-        </div>
-
-        <div class="added-colors-list" *ngIf="newColors.length > 0">
-          <div class="added-color-pill" *ngFor="let color of newColors; let i = index">
-            <span class="color-swatch" [style.background]="color.code"></span>
-            <div class="pill-info">
-              <strong>{{ color.name }}</strong>
-              <small>{{ color.images.length }} images</small>
-            </div>
-            <button type="button" class="btn-icon-danger" (click)="removeColor(i)" [disabled]="creating">×</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-actions">
-        <label class="checkbox-label">
-          <input type="checkbox" [(ngModel)]="newActive" [disabled]="creating" />
-          <span>Set as Active Product</span>
-        </label>
-        <button type="button" class="btn btn-primary btn-lg" (click)="create()" [disabled]="creating || uploading">
-          {{ creating ? 'Creating...' : 'Create Product' }}
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- شريط البحث -->
+ 
+  <!-- ================= FILTERS ================= -->
   <div class="filters-bar">
     <div class="search-wrapper">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-      <input type="text" placeholder="Search products by title..." [(ngModel)]="searchText" />
+      <input type="text"
+             [placeholder]="translateService.translate('searchProductsPlaceholder')"
+             [attr.aria-label]="translateService.translate('searchProducts')"
+             [(ngModel)]="searchText" />
     </div>
   </div>
 
-  <div *ngIf="isLoading" class="loading-state">Loading inventory...</div>
- <div *ngIf="!isLoading && filteredProducts.length === 0" class="empty-state">
-  {{ searchText.trim() ? 'No products match your search.' : 'No products found. Start by adding one above.' }}
-</div>
+  <!-- ================= LOADING / EMPTY ================= -->
+  <div *ngIf="isLoading" class="loading-state">{{ translateService.translate('loadingInventory') }}</div>
+  <div *ngIf="!isLoading && filteredProducts.length === 0" class="empty-state">
+    {{ searchText.trim() ? translateService.translate('noMatchingProducts') : translateService.translate('noProductsFound') }}
+  </div>
 
-  <!-- الجدول الاحترافي -->
-  <div class="data-table-wrapper" *ngIf="!isLoading && filteredProducts.length > 0">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th width="80">Media</th>
-          <th width="120">Colors</th>
-          <th>Product Info</th>
-          <th width="100">Stock</th>
-          <th width="80">Status</th>
-          <th width="280" class="text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <ng-container *ngFor="let p of filteredProducts">
-          <!-- الصف الرئيسي -->
-          <tr class="main-row" [class.expanded]="editingProductId === p._id">
-            <td>
-              <div class="table-thumbnail">
-                <img *ngIf="p.imageUrl" [src]="resolveImageUrl(p.imageUrl)" [alt]="p.title" />
-                <span class="badge">{{ p.images?.length ?? 1 }}</span>
-              </div>
-            </td>
-            <td>
-              <div class="table-color-swatches">
-                <span class="swatch" *ngFor="let color of p.colors" [style.background]="color.code" [title]="color.name"></span>
-                <span *ngIf="!p.colors?.length" class="text-muted">-</span>
-              </div>
-            </td>
-            <td>
-              <div class="inline-edit">
-                <input class="inline-title" [(ngModel)]="p.title" placeholder="Title" />
-                <div class="price-input-wrapper">
-                  <span>DA</span>
-                  <input type="number" [(ngModel)]="p.price" placeholder="Price" />
+  <!-- ================= PRODUCTS BENTO GRID ================= -->
+  <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
+    <ng-container *ngFor="let p of filteredProducts">
+
+      <article class="product-card" [class.is-expanded]="editingProductId === p._id">
+
+        <!-- Media -->
+        <header class="product-card__media">
+          <img *ngIf="p.imageUrl" [src]="resolveImageUrl(p.imageUrl)" [alt]="p.title" />
+          <span class="badge">{{ p.images?.length ?? 1 }}</span>
+          <div class="product-card__state">
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="p.active" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </header>
+
+        <!-- Body -->
+        <div class="product-card__body">
+          <input class="product-title" [(ngModel)]="p.title"
+                 [placeholder]="translateService.translate('title')" />
+
+          <div class="price-stock-row">
+            <div class="price-input-wrapper">
+              <span>DA</span>
+              <input type="number" [(ngModel)]="p.price"
+                     [placeholder]="translateService.translate('price')" />
+            </div>
+            <div class="stock-input-wrapper">
+              <input type="number" [(ngModel)]="p.stock" />
+              <span>pcs</span>
+            </div>
+          </div>
+
+          <div class="color-swatches-row">
+            <span class="swatch" *ngFor="let color of p.colors"
+                  [style.background]="color.code" [title]="color.name"></span>
+            <span *ngIf="!p.colors?.length" class="text-muted">—</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="product-card__footer">
+          <div class="actions-row">
+            <button type="button" class="btn btn-sm btn-save" (click)="save(p)">
+              {{ translateService.translate('save') }}
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="toggleImageColorEditor(p)">
+              {{ editingProductId === p._id
+                  ? translateService.translate('closeEditor')
+                  : translateService.translate('manage') }}
+            </button>
+            <button
+  type="button"
+  class="btn btn-sm btn-danger"
+  (click)="openDeleteConfirm(p)"
+  [disabled]="deletingProductId === p._id"
+>
+  {{ translateService.translate('delete') }}
+</button>
+          </div>
+
+          <div class="marketing-links">
+            <button type="button" class="marketing-btn facebook"
+                    (click)="copyMarketingLink(p._id, 'facebook')"
+                    [title]="translateService.translate('marketingFacebook')">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.6V3.7c-.8-.1-1.6-.2-2.4-.2-2.4 0-4 1.5-4 4.2v2.2H7.6V11h2.7v10z"/>
+              </svg>
+            </button>
+            <button type="button" class="marketing-btn tiktok"
+                    (click)="copyMarketingLink(p._id, 'tiktok')"
+                    [title]="translateService.translate('marketingTikTok')">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M19.6 7.1a6.1 6.1 0 0 1-4-1.5v9.1a5.3 5.3 0 1 1-5.3-5.3c.4 0 .8 0 1.2.1v3a2.3 2.3 0 1 0-1.2 4.3 2.3 2.3 0 0 0 2.3-2.3V2.5h3a6.1 6.1 0 0 0 4 4z"/>
+              </svg>
+            </button>
+            <button type="button" class="marketing-btn instagram"
+                    (click)="copyMarketingLink(p._id, 'instagram')"
+                    [title]="translateService.translate('marketingInstagram')">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
+              </svg>
+            </button>
+            <button type="button" class="marketing-btn youtube"
+                    (click)="copyMarketingLink(p._id, 'youtube')"
+                    [title]="translateService.translate('marketingYouTube')">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M23 7a3 3 0 0 0-2.1-2.1C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7a31 31 0 0 0-.5 5 31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5A3 3 0 0 0 23 17a31 31 0 0 0 .5-5 31 31 0 0 0-.5-5zM9.5 15.5v-7l6 3.5z"/>
+              </svg>
+            </button>
+          </div>
+        </footer>
+
+        <!-- ================= EDITOR (expands below) ================= -->
+        <div class="product-card__editor" *ngIf="editingProductId === p._id">
+          <div class="editor-panel">
+            <div class="editor-header">
+              <h3>{{ translateService.translate('editing') }}: {{ p.title }}</h3>
+            </div>
+
+            <div class="editor-content">
+              <!-- Images column -->
+              <div class="editor-col">
+                <div class="section-title">
+                  <h4>{{ translateService.translate('productGallery') }}</h4>
+                  <span class="hint">{{ translateService.translate('firstImageMainHint') }}</span>
                 </div>
-              </div>
-            </td>
-            <td>
-              <input class="inline-stock" type="number" [(ngModel)]="p.stock" />
-            </td>
-            <td>
-              <label class="toggle-switch">
-                <input type="checkbox" [(ngModel)]="p.active" />
-                <span class="slider"></span>
-              </label>
-            </td>
-            <td class="actions-cell text-right">
-              <button type="button" class="btn btn-sm btn-save" (click)="save(p)">Save</button>
-              <button type="button" class="btn btn-sm btn-secondary" (click)="toggleImageColorEditor(p)">
-                {{ editingProductId === p._id ? 'Close Editor' : 'Manage' }}
-              </button>
-              <button type="button" class="btn btn-sm btn-danger" (click)="remove(p)">Delete</button>
-            </td>
-          </tr>
 
-          <!-- صف التعديل (Editor) -->
-          <tr *ngIf="editingProductId === p._id" class="editor-row">
-            <td colspan="6">
-              <div class="editor-panel">
-                <div class="editor-header">
-                  <h3>Editing: {{ p.title }}</h3>
-                </div>
+                <div class="editor-image-grid">
+                  <div class="editor-image-card" *ngFor="let image of editingImages; let i = index">
+                    <img [src]="resolveImageUrl(image)" [alt]="translateService.translate('productImage') + ' ' + (i + 1)" />
+                    <span *ngIf="i === 0" class="main-badge">{{ translateService.translate('main') }}</span>
 
-                <div class="editor-content">
-                  <!-- قسم إدارة الصور -->
-                  <div class="editor-col">
-                    <div class="section-title">
-                      <h4>Product Gallery</h4>
-                      <span class="hint">The first image is the main image.</span>
+                    <div class="image-controls">
+                      <button type="button" class="control-btn" (click)="setMainImage(i)" [disabled]="i === 0" [title]="translateService.translate('setMain')">★</button>
+                      <button type="button" class="control-btn" (click)="moveImage(i, -1)" [disabled]="i === 0" [title]="translateService.translate('moveLeft')">←</button>
+                      <button type="button" class="control-btn" (click)="moveImage(i, 1)" [disabled]="i === editingImages.length - 1" [title]="translateService.translate('moveRight')">→</button>
+                      <button type="button" class="control-btn danger" (click)="removeImage(i)" [title]="translateService.translate('remove')">✕</button>
                     </div>
-                    
-                    <div class="editor-image-grid">
-                      <div class="editor-image-card" *ngFor="let image of editingImages; let i = index">
-                        <img [src]="resolveImageUrl(image)" [alt]="'Product image ' + (i + 1)" />
-                        <span *ngIf="i === 0" class="main-badge">Main</span>
-                        
-                        <div class="image-controls">
-                          <button type="button" class="control-btn" (click)="setMainImage(i)" [disabled]="i === 0" title="Set Main">★</button>
-                          <button type="button" class="control-btn" (click)="moveImage(i, -1)" [disabled]="i === 0" title="Move Left">←</button>
-                          <button type="button" class="control-btn" (click)="moveImage(i, 1)" [disabled]="i === editingImages.length - 1" title="Move Right">→</button>
-                          <button type="button" class="control-btn danger" (click)="removeImage(i)" title="Remove">✕</button>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div class="editor-uploader">
-                      <h4>Add New Images</h4>
-                      <input type="file" accept="image/*" multiple (change)="onEditorImagesSelected($event)" [disabled]="uploadingEditorImages" class="file-input" id="editor-upload" />
-                      <label for="editor-upload" class="upload-label-small">Browse Files</label>
-                      
-                      <div class="new-previews" *ngIf="newImagePreviews.length > 0">
-                        <img *ngFor="let preview of newImagePreviews" [src]="preview" />
-                      </div>
-                      <button type="button" class="btn btn-sm btn-primary mt-2" (click)="uploadEditorImages()" [disabled]="newImageFiles.length === 0 || uploadingEditorImages">
-                        {{ uploadingEditorImages ? 'Uploading...' : 'Upload New' }}
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- قسم إدارة الألوان -->
-                  <div class="editor-col">
-                    <div class="section-title">
-                      <h4>Product Colors</h4>
-                      <span class="hint">{{ editingColors.length }} colors defined</span>
-                    </div>
-
-                    <div class="editor-color-list">
-                      <div class="editor-color-card" *ngFor="let color of editingColors; let i = index">
-                        <div class="color-card-header">
-                          <div class="color-inputs">
-                            <input type="text" [(ngModel)]="color.name" placeholder="Color Name" class="input-sm" />
-                            <div class="color-preview-wrapper">
-                              <input type="color" [(ngModel)]="color.code" />
-                              <span class="preview-swatch" [style.background]="color.code"></span>
-                            </div>
-                          </div>
-                          <button type="button" class="btn-icon-danger" (click)="removeEditingColor(i)">Remove</button>
-                        </div>
-
-                        <div class="color-images-selector">
-                          <p>Assign images:</p>
-                          <div class="image-checkbox-grid">
-                            <label class="image-checkbox" *ngFor="let image of editingImages">
-                              <img [src]="resolveImageUrl(image)" />
-                              <input type="checkbox" [checked]="color.images.includes(image)" (change)="$event.target.checked ? color.images.push(image) : color.images.splice(color.images.indexOf(image), 1)" />
-                              <span class="checkmark"></span>
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <button type="button" class="btn btn-secondary w-full mt-2" (click)="addEditingColor()">+ Add Another Color</button>
                   </div>
                 </div>
 
-                <div class="editor-footer">
-                  <button type="button" class="btn btn-primary btn-lg" (click)="saveImageColorChanges(p)" [disabled]="uploadingEditorImages">
-                    Save Changes
+                <div class="editor-uploader">
+                  <h4>{{ translateService.translate('addNewImages') }}</h4>
+                  <input type="file" accept="image/*" multiple
+                         (change)="onEditorImagesSelected($event)"
+                         [disabled]="uploadingEditorImages"
+                         class="file-input" [id]="'editor-upload-' + p._id" />
+                  <label [for]="'editor-upload-' + p._id" class="upload-label-small">
+                    {{ translateService.translate('browseFiles') }}
+                  </label>
+
+                  <div class="new-previews" *ngIf="newImagePreviews.length > 0">
+                    <img *ngFor="let preview of newImagePreviews" [src]="preview" />
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary mt-2"
+                          (click)="uploadEditorImages()"
+                          [disabled]="newImageFiles.length === 0 || uploadingEditorImages">
+                    {{ uploadingEditorImages ? translateService.translate('uploading') : translateService.translate('uploadNew') }}
                   </button>
                 </div>
               </div>
-            </td>
-          </tr>
-        </ng-container>
-      </tbody>
-    </table>
+
+              <!-- Colors column -->
+              <div class="editor-col">
+                <div class="section-title">
+                  <h4>{{ translateService.translate('productColors') }}</h4>
+                  <span class="hint">{{ editingColors.length }} {{ translateService.translate('colorsDefined') }}</span>
+                </div>
+
+                <div class="editor-color-list">
+                  <div class="editor-color-card" *ngFor="let color of editingColors; let i = index">
+                    <div class="color-card-header">
+                      <div class="color-inputs">
+                        <input type="text" [(ngModel)]="color.name"
+                               [placeholder]="translateService.translate('colorName')"
+                               class="input-sm" />
+                        <div class="color-preview-wrapper">
+                          <input type="color" [(ngModel)]="color.code" />
+                          <span class="preview-swatch" [style.background]="color.code"></span>
+                        </div>
+                      </div>
+                      <button type="button" class="btn-icon-danger" (click)="removeEditingColor(i)">
+                        {{ translateService.translate('remove') }}
+                      </button>
+                    </div>
+
+                    <div class="color-images-selector">
+                      <p>{{ translateService.translate('assignImages') }}</p>
+                      <div class="image-checkbox-grid">
+                        <label class="image-checkbox" *ngFor="let image of editingImages">
+                          <img [src]="resolveImageUrl(image)" />
+                          <input type="checkbox"
+                                 [checked]="color.images.includes(image)"
+                                 (change)="$event.target.checked ? color.images.push(image) : color.images.splice(color.images.indexOf(image), 1)" />
+                          <span class="checkmark"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary w-full mt-2" (click)="addEditingColor()">
+                  {{ translateService.translate('addAnotherColor') }}
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-footer">
+              <button type="button" class="btn btn-primary btn-lg"
+                      (click)="saveImageColorChanges(p)"
+                      [disabled]="uploadingEditorImages">
+                {{ translateService.translate('saveChanges') }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </article>
+    </ng-container>
   </div>
+
+  <!-- ================= DRAWER (Create Form) ================= -->
+  <div class="drawer-backdrop" [class.is-open]="showCreateForm" (click)="toggleCreateForm()"></div>
+
+  <aside class="drawer" [class.is-open]="showCreateForm" role="dialog" aria-label="Add new product">
+    <div class="drawer__header">
+      <h2>{{ translateService.translate('addNewProduct') }}</h2>
+      <button type="button" class="drawer__close" (click)="toggleCreateForm()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="drawer__body">
+      <p class="drawer__subtitle">{{ translateService.translate('addNewProductSubtitle') }}</p>
+
+      <div class="form-layout">
+
+        <!-- Row 1 -->
+        <div class="form-row form-row--3">
+          <label class="input-group">
+            <span class="label">{{ translateService.translate('productTitle') }}</span>
+            <input type="text" [(ngModel)]="newTitle" [disabled]="creating"
+                   [placeholder]="translateService.translate('productTitlePlaceholder')" />
+          </label>
+          <label class="input-group">
+            <span class="label">{{ translateService.translate('priceDa') }}</span>
+            <input type="number" [(ngModel)]="newPrice" [disabled]="creating" placeholder="0.00" />
+          </label>
+          <label class="input-group">
+            <span class="label">{{ translateService.translate('stockQuantity') }}</span>
+            <input type="number" [(ngModel)]="newStock" [disabled]="creating" placeholder="0" />
+          </label>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="form-row form-row--2">
+          <label class="input-group">
+            <span class="label">{{ translateService.translate('sizesCommaSeparated') }}</span>
+            <input type="text" [(ngModel)]="newSizes" [disabled]="creating" placeholder="S, M, L, XL" />
+          </label>
+          <label class="input-group">
+            <span class="label">{{ translateService.translate('description') }}</span>
+            <input type="text" [(ngModel)]="newDescription" [disabled]="creating"
+                   [placeholder]="translateService.translate('descriptionPlaceholder')" />
+          </label>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Images -->
+        <div class="media-section">
+          <h3>{{ translateService.translate('productImages') }}</h3>
+          <div class="upload-area">
+            <input type="file" accept="image/*" multiple
+                   (change)="onPickImages($event)"
+                   [disabled]="uploading || creating"
+                   class="file-input" id="file-upload" />
+            <label for="file-upload" class="upload-label">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              {{ translateService.translate('clickToSelectImages') }}
+            </label>
+          </div>
+
+          <div class="image-preview-grid" *ngIf="imagePreviews.length > 0">
+            <div class="image-preview-item" *ngFor="let image of imagePreviews; let i = index">
+              <img [src]="image" [alt]="translateService.translate('productImage') + ' ' + (i + 1)" />
+              <button type="button" class="btn-remove-image"
+                      (click)="removeSelectedImage(i)"
+                      [disabled]="creating || uploading">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary mt-2"
+                  (click)="uploadSelectedImages()"
+                  [disabled]="selectedImages.length === 0 || uploading || creating">
+            {{ uploading ? translateService.translate('uploading') : translateService.translate('uploadImages') }}
+          </button>
+        </div>
+
+        <!-- Colors -->
+        <div class="media-section">
+          <h3>{{ translateService.translate('productColors') }}</h3>
+
+          <div class="color-picker-row">
+            <label class="input-group">
+              <span class="label">{{ translateService.translate('colorName') }}</span>
+              <input type="text" [(ngModel)]="colorName"
+                     [disabled]="creating || uploading"
+                     [placeholder]="translateService.translate('colorNamePlaceholder')" />
+            </label>
+            <label class="input-group color-code-input">
+              <span class="label">{{ translateService.translate('colorCode') }}</span>
+              <input type="color" [(ngModel)]="colorCode" [disabled]="creating || uploading" />
+            </label>
+            <button type="button" class="btn btn-secondary"
+                    (click)="addColor()"
+                    [disabled]="creating || uploading">
+              {{ translateService.translate('addColor') }}
+            </button>
+          </div>
+
+          <p class="hint">{{ translateService.translate('selectColorImagesHint') }}</p>
+
+          <div class="color-image-selection" *ngIf="uploadedImageUrls.length > 0">
+            <div class="color-image-option"
+                 *ngFor="let image of uploadedImageUrls"
+                 [class.selected]="selectedColorImages.includes(image)"
+                 (click)="toggleColorImage(image)">
+              <img [src]="resolveImageUrl(image)" [alt]="translateService.translate('colorImage')" />
+              <div class="check-indicator" *ngIf="selectedColorImages.includes(image)">✓</div>
+            </div>
+          </div>
+
+          <div class="added-colors-list" *ngIf="newColors.length > 0">
+            <div class="added-color-pill" *ngFor="let color of newColors; let i = index">
+              <span class="color-swatch" [style.background]="color.code"></span>
+              <div class="pill-info">
+                <strong>{{ color.name }}</strong>
+                <small>{{ color.images.length }} {{ translateService.translate('images') }}</small>
+              </div>
+              <button type="button" class="btn-icon-danger" (click)="removeColor(i)" [disabled]="creating">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="newActive" [disabled]="creating" />
+            <span>{{ translateService.translate('setAsActiveProduct') }}</span>
+          </label>
+          <button type="button" class="btn btn-primary btn-lg"
+                  (click)="create()"
+                  [disabled]="creating || uploading">
+            {{ creating ? translateService.translate('creating') : translateService.translate('createProduct') }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </aside>
+  <!-- Delete Confirmation Modal -->
+<div
+  class="delete-modal-backdrop"
+  *ngIf="pendingDeleteProduct"
+  (click)="cancelDelete()"
+>
+  <div
+    class="delete-modal"
+    role="alertdialog"
+    aria-modal="true"
+    [attr.aria-label]="translateService.translate('confirmDeleteTitle')"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="delete-modal__icon">
+      !
+    </div>
+
+    <h2>
+      {{ translateService.translate('confirmDeleteTitle') }}
+    </h2>
+
+    <p>
+      {{ translateService.translate('confirmDeleteMessage') }}
+    </p>
+
+    <div class="delete-modal__product">
+      {{ pendingDeleteProduct.title }}
+    </div>
+
+    <div class="delete-modal__actions">
+      <button
+        type="button"
+        class="delete-modal__cancel"
+        (click)="cancelDelete()"
+        [disabled]="deletingProductId !== null"
+      >
+        {{ translateService.translate('cancel') }}
+      </button>
+
+      <button
+        type="button"
+        class="delete-modal__confirm"
+        (click)="confirmDelete()"
+        [disabled]="deletingProductId !== null"
+      >
+        {{
+          deletingProductId
+            ? translateService.translate('deleting')
+            : translateService.translate('delete')
+        }}
+      </button>
+    </div>
+  </div>
+</div>
 </div>

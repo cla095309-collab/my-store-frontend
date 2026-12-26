@@ -13,6 +13,9 @@ export interface AnalyticsResponse {
   visitorsPerDay: { date: string; count: number }[];
   ordersPerWeek: { label: string; count: number }[];
   topProducts: { product: string; count: number }[];
+  sourceTraffic: { source: string; count: number }[];
+  ordersBySource: { source: string; count: number }[];
+  referrerTraffic: { referrer: string; count: number }[];
 }
 
 @Injectable({
@@ -28,9 +31,17 @@ export class AnalyticsService {
     this.apiBase = `${apiBaseUrl.replace(/\/$/, '')}/api`;
   }
 
-  startVisit(payload: { country?: string; device?: string }): Observable<{ visitId: string }> {
-    return this.http.post<{ visitId: string }>(`${this.apiBase}/visit/start`, payload);
-  }
+  startVisit(payload: {
+  country?: string;
+  device?: string;
+  source?: string;
+  referrer?: string;
+}): Observable<{ visitId: string }> {
+  return this.http.post<{ visitId: string }>(
+    `${this.apiBase}/visit/start`,
+    payload
+  );
+}
 
   endVisit(visitId: string): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.apiBase}/visit/end`, { visitId });

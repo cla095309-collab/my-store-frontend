@@ -1,5 +1,7 @@
 <!-- حالات التحميل والخطأ -->
-<div *ngIf="loading()" class="product-state" dir="rtl">جاري تحميل المنتج...</div>
+<div *ngIf="loading()" class="product-state">
+  {{ translateService.translate('loading') }}
+</div>
 <div *ngIf="!loading() && errorMessage()" class="product-state error" dir="rtl">{{ errorMessage() }}</div>
 
 <!-- حاوية الصفحة الرئيسية -->
@@ -14,7 +16,9 @@
 
       <div class="main-image-container">
 
-        <span class="badge-new">New</span>
+        <span class="badge-new">
+  {{ translateService.translate('new') }}
+</span>
 
     <span class="image-count">
       {{ getProductImages(p).indexOf(selectedImage()) + 1 }}
@@ -30,7 +34,9 @@
     />
 
     <ng-template #noImage>
-      <div class="no-image">لا توجد صورة متاحة</div>
+      <div class="no-image">
+  {{ translateService.translate('noImage') }}
+</div>
     </ng-template>
 
     <button
@@ -80,7 +86,9 @@
           <span class="star star-full" aria-hidden="true">★</span>
           <span class="star star-half" aria-hidden="true">★</span>
         </div>
-        <span class="rating-text">4.8 (124 reviews)</span>
+        <span class="rating-text">
+  4.8 (124 {{ translateService.translate('reviews') }})
+</span>
       </div>
 
       <div class="price-section">
@@ -91,19 +99,21 @@
 
       <p class="description">{{ p.description }}</p>
 
-      <!-- خيارات اللون -->
+     
+
+     <!-- خيارات اللون -->
       <div class="option-group">
-        <span class="option-label"><i class="fa-solid fa-palette"></i> اللون :</span>
+        <span class="option-label">
+  <i class="fa-solid fa-palette"></i>
+  {{ translateService.translate('color') }}
+  <strong>{{ selectedColor()?.name }}</strong>
+</span>
         <div class="colors">
          
 <!-- خيارات اللون -->
 <div class="option-group" *ngIf="p.colors?.length">
 
-  <span class="option-label">
-    <i class="fa-solid fa-palette"></i>
-    اللون:
-    <strong>{{ selectedColor()?.name }}</strong>
-  </span>
+  
 
   <div class="colors">
 
@@ -124,16 +134,14 @@
 
         </div>
       </div>
-
-      <!-- خيارات المقاس -->
      
 <!-- خيارات المقاس -->
 <div class="option-group" *ngIf="p.sizes.length">
 
-  <span class="option-label">
-    <i class="fa-solid fa-ruler"></i>
-    المقاس:
-  </span>
+ <span class="option-label">
+  <i class="fa-solid fa-ruler"></i>
+  {{ translateService.translate('size') }}
+</span>
 
   <div class="sizes">
 
@@ -155,9 +163,9 @@
       
 <div class="option-group">
   <span class="option-label">
-    <i class="fa-solid fa-box"></i>
-    الكمية:
-  </span>
+  <i class="fa-solid fa-box"></i>
+  {{ translateService.translate('quantity') }}
+</span>
 
   <div class="quantity-control">
     <button
@@ -180,24 +188,30 @@
   </div>
 
   <p *ngIf="isOutOfStock()" class="stock-message out-of-stock">
-    عذراً، المنتج غير متوفر حالياً.
-  </p>
+  {{ translateService.translate('outOfStock') }}
+</p>
 
-  <p *ngIf="!isOutOfStock()" class="stock-message">
-    الكمية المتوفرة: {{ p.stock }}
-  </p>
+<p *ngIf="!isOutOfStock()" class="stock-message">
+  {{ translateService.translate('availableStock') }}
+  {{ p.stock }}
+</p>
 </div>
 
 
       <!-- زر إضافة للسلة / الفورم -->
       <div class="action-area">
-        <button *ngIf="!showOrderForm()" class="add-to-cart-btn" (click)="toggleOrderForm()">
-          <i class="fa-solid fa-cart-plus"></i>إتمام الطلب
-        </button>
+        <button
+  *ngIf="!showOrderForm()"
+  class="add-to-cart-btn"
+  (click)="toggleOrderForm()"
+>
+  <i class="fa-solid fa-cart-plus"></i>
+  {{ translateService.translate('orderNow') }}
+</button>
 
         <div *ngIf="showOrderForm()" class="order-form-wrapper">
           <div class="form-header">
-            <h3>إتمام الطلب</h3>
+            <h3>{{ translateService.translate('orderNow') }}</h3>
             <button class="close-btn" (click)="toggleOrderForm()"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <app-order-form
@@ -211,8 +225,8 @@
         <div class="success-message" *ngIf="showSuccessMessage()">
           <i class="fa-solid fa-circle-check"></i>
           <div>
-            <strong>تمت إضافة المنتج بنجاح !</strong>
-            <p>يمكنك متابعة التسوق أو عرض السلة</p>
+            <strong>{{ translateService.translate('orderSuccess') }}</strong>
+<p>{{ translateService.translate('continueShopping') }}</p>
           </div>
           <button class="close-msg"><i class="fa-solid fa-xmark"></i></button>
         </div>

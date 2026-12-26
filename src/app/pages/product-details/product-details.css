@@ -8,7 +8,7 @@
 body {
   margin: 0;
   font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: rgba(255, 255, 255, 0.05); /* لون خلفية الصفحة بالكامل */
+  background-color: var(--surface-glass-subtle); /* لون خلفية الصفحة بالكامل */
   backdrop-filter: blur(22px);
 }
 
@@ -21,9 +21,9 @@ body {
 
 /* شريط التنقل العلوي */
 .top-nav {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-glass-subtle);
   backdrop-filter: blur(22px);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  box-shadow:var(--shadow-product-details-1);
   padding: 15px 20px;
   position: sticky;
   top: 0;
@@ -39,7 +39,7 @@ body {
 .store-name {
   font-weight: bold;
   font-size: 1.2rem;
-  color: #6b21a8;
+  color: var(--theme-color-6b21a8);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -49,12 +49,12 @@ body {
   gap: 10px;
 }
 .icon-btn {
-  background:rgba(255, 255, 255, 0.05);
+  background:var(--surface-glass-subtle);
   backdrop-filter: blur(22px);
   border: none;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   cursor: pointer;
   font-size: 1.9rem;
   display: flex;
@@ -66,11 +66,11 @@ body {
   position: absolute;
   top: -5px;
   right: -5px;
-  background: #ef4444;
-  color: white;
+  background: var(--color-danger);
+  color: var(--color-white);
   font-size: 0.7rem;
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 /* =========================================
@@ -78,7 +78,7 @@ body {
    ========================================= */
 .product-details {
   flex: 1;
-  background:rgba(255, 255, 255, 0.05);
+  background:var(--surface-glass-subtle);
   backdrop-filter: blur(22px);
   max-width: 500px; /* عرض محدود للهاتف */
   margin: 0 auto;
@@ -91,7 +91,7 @@ body {
 /* قسم الصور */
 .main-image-container {
   position: relative;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   margin-bottom: 15px;
 }
@@ -105,34 +105,34 @@ body {
   position: absolute;
   top: 15px;
   right: 15px;
-  background: #8b5cf6;
-  color: white;
+  background: var(--color-primary-light);
+  color: var(--color-white);
   padding: 5px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   font-size: 0.8rem;
 }
 .image-count {
   position: absolute;
   top: 15px;
   left: 15px;
-  background: rgba(0,0,0,0.5);
+  background: var(--overlay-backdrop);
   backdrop-filter: blur(22px);
-  color: white;
+  color: var(--color-white);
   padding: 5px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   font-size: 0.8rem;
 }
 .nav-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: white;
+  background: var(--color-white);
   border: none;
   width: 35px;
   height: 35px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  box-shadow:var(--shadow-product-details-2);
 }
 .nav-arrow.left { left: 10px; }
 .nav-arrow.right { right: 10px; }
@@ -146,29 +146,29 @@ body {
 .thumb {
   width: 60px;
   height: 60px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   object-fit: cover;
-  border: 2px solid transparent;
+  border: 2px solid var(--color-transparent);
   cursor: pointer;
 }
-.thumb.active { border-color: #8b5cf6; }
+.thumb.active { border-color: var(--color-primary-light); }
 .thumb.more {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f3f4f6;
+  background: var(--theme-color-f3f4f6);
   font-weight: bold;
 }
 
 /* معلومات المنتج */
-.product-info h1 { font-size: 2.1rem; margin: 0 0 10px 0; color:  #6b21a8;}
+.product-info h1 { font-size: 2.1rem; margin: 0 0 10px 0; color:  var(--theme-color-6b21a8);}
 .rating { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
 .stars {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   direction: ltr;
-  color: #fbbf24;
+  color: var(--color-accent);
   font-size: 1.1rem;
   line-height: 1;
 }
@@ -177,30 +177,30 @@ body {
   font-family: Arial, sans-serif;
 }
 .star-half {
-  background: linear-gradient(90deg, #fbbf24 50%, rgba(251, 191, 36, 0.25) 50%);
+  background: linear-gradient(90deg, var(--color-accent) 50%, var(--theme-alpha-rgba-251-191-36-0-25) 50%);
   background-clip: text;
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-text-fill-color: var(--color-transparent);
 }
-.rating-text { color: #6b7280; font-size: 0.9rem; }
+.rating-text { color: var(--theme-color-6b7280); font-size: 0.9rem; }
 
 .price-section { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
-.current-price { font-size: 1.8rem; font-weight: bold; color: #8b5cf6; }
-.old-price { text-decoration: line-through; color: #9ca3af; }
-.discount-badge { background: #f472b6; color: white; padding: 4px 10px; border-radius: 15px; font-size: 0.9rem; font-weight: bold; }
-.description { color: #6b7280; line-height: 1.5; font-size: 0.95rem; margin-bottom: 20px; }
+.current-price { font-size: 1.8rem; font-weight: bold; color: var(--color-primary-light); }
+.old-price { text-decoration: line-through; color: var(--theme-color-9ca3af); }
+.discount-badge { background: var(--theme-color-f472b6); color: var(--color-white); padding: 4px 10px; border-radius: var(--radius-lg); font-size: 0.9rem; font-weight: bold; }
+.description { color: var(--theme-color-6b7280); line-height: 1.5; font-size: 0.95rem; margin-bottom: 20px; }
 
 /* الخيارات */
-.option-group { display: flex; align-items: center; margin-bottom: 15px; gap: 15px;color: #6b21a8; }
-.option-label { font-weight: bold; width: 80px; color:  #6b21a8; }
+.option-group { display: flex; align-items: center; margin-bottom: 15px; gap: 15px;color: var(--theme-color-6b21a8); }
+.option-label { font-weight: bold; width: 80px; color:  var(--theme-color-6b21a8); }
 .colors { display: flex; gap: 10px; }
-.color-circle { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: 0 0 0 1px #e5e7eb; }
-.color-circle.active { border-color: white; box-shadow: 0 0 0 3px #8b5cf6; }
+.color-circle { width: 30px; height: 30px; border-radius: var(--radius-full); cursor: pointer; border: 2px solid var(--color-transparent); box-shadow:var(--shadow-product-details-3); }
+.color-circle.active { border-color: var(--color-white); box-shadow:var(--shadow-product-details-4); }
 .sizes { display: flex; gap: 10px; }
-.size-btn { background: white; border: 1px solid #e5e7eb; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; color:black; }
-.size-btn.active { background: #8b5cf6; color: white; border-color: #8b5cf6; }
-.quantity-control { display: flex; align-items: center; gap: 15px; border: 1px solid #e5e7eb; border-radius: 20px; padding: 5px 15px; }
-.quantity-control button { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #8b5cf6; }
+.size-btn { background: var(--color-white); border: 1px solid var(--color-border-light); padding: 8px 15px; border-radius: var(--radius-xl); cursor: pointer; font-weight: bold; color:var(--color-black); }
+.size-btn.active { background: var(--color-primary-light); color: var(--color-white); border-color: var(--color-primary-light); }
+.quantity-control { display: flex; align-items: center; gap: 15px; border: 1px solid var(--color-border-light); border-radius: var(--radius-xl); padding: 5px 15px; }
+.quantity-control button { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--color-primary-light); }
 .quantity-control span { font-weight: bold; }
 
 /* زر إضافة للسلة */
@@ -209,9 +209,9 @@ body {
   width: 100%;
   padding: 15px;
   border: none;
-  border-radius: 25px;
-  background: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%);
-  color: white;
+  border-radius: var(--radius-25px);
+  background: linear-gradient(90deg, var(--color-primary-light) 0%, var(--color-secondary) 100%);
+  color: var(--color-white);
   font-size: 1.1rem;
   font-weight: bold;
   cursor: pointer;
@@ -219,29 +219,29 @@ body {
   justify-content: center;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
-  transition: transform 0.2s;
+  box-shadow:var(--shadow-product-details-5);
+  transition: transform var(--transition-standard);
 }
 .add-to-cart-btn:hover { transform: scale(1.02); }
 
 /* الفورم */
 .order-form-wrapper {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid #e5e7eb;
-  border-radius: 20px;
+  background: var(--surface-glass-subtle);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
   padding: 15px;
-  animation: fadeIn 0.3s ease-in-out;
+  animation: fadeIn var(--transition-normal) ease-in-out;
 }
-.form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
-.form-header h3 { margin: 0; color: #8b5cf6; }
-.close-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #ef4444; }
+.form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--color-border-light); padding-bottom: 10px; }
+.form-header h3 { margin: 0; color: var(--color-primary-light); }
+.close-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--color-danger); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
 /* الفوتر */
 .footer {
-  background: white;
+  background: var(--color-white);
   padding: 20px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--color-border-light);
   margin-top: auto;
 }
 .footer-content {
@@ -249,7 +249,7 @@ body {
   margin: 0 auto;
   display: flex;
   justify-content: space-around;
-  color: #6b7280;
+  color: var(--theme-color-6b7280);
   font-size: 0.9rem;
 }
 .footer-item { display: flex; align-items: center; gap: 5px; }
@@ -263,8 +263,8 @@ body {
     max-width: 1200px; /* عرض الصفحة على الكمبيوتر */
     margin: 40px auto;
     padding: 40px;
-    border-radius: 30px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.08); /* ظل خفيف للصفحة */
+    border-radius: var(--radius-30px);
+    box-shadow:var(--shadow-product-details-6); /* ظل خفيف للصفحة */
     
     /* تحويل التخطيط إلى عمودين */
     display: grid;

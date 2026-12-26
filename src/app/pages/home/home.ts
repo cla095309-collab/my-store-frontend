@@ -1,11 +1,12 @@
-import { Component, HostListener, Inject, OnInit } from '@angular/core';
+
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { ProductService } from '../../services/product.service';
-import { AnalyticsService } from './../../services/analytics.service';
 import { Product } from '../../models/product';
 import { API_BASE_URL } from '../../config/api-base-url';
 import { RouterModule } from '@angular/router';
+import { TranslateService } from '../../services/translate.service';
 
 @Component({
   selector: 'app-home',
@@ -13,56 +14,24 @@ import { RouterModule } from '@angular/router';
   styleUrls: ['./home.css'],
   imports: [CommonModule, RouterModule]
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent {
 
   products$!: Observable<Product[]>;
-  private visitId?: string;
   private readonly backendBase: string;
 
   constructor(
     private productService: ProductService,
-    private analyticsService: AnalyticsService,
-    @Inject(API_BASE_URL) apiBaseUrl: string
+    @Inject(API_BASE_URL) apiBaseUrl: string,
+    public translateService: TranslateService
   ) {
     this.backendBase = apiBaseUrl.replace(/\/$/, '');
-  }
-
-  ngOnInit(): void {
-
     this.products$ = this.productService.getProducts();
-
-    this.analyticsService.startVisit({
-      country: 'Unknown',
-      device: 'Unknown'
-    }).subscribe({
-      next: (res) => {
-        this.visitId = res.visitId;
-        console.log('Visit started:', this.visitId);
-      },
-      error: (err) => {
-        console.error('Error starting visit:', err);
-      }
-    });
   }
-// hendel image urls
+
   resolveImageUrl(url: string): string {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     if (url.startsWith('assets/') || url.startsWith('/assets/')) return url;
     return `${this.backendBase}${url.startsWith('/') ? url : `/${url}`}`;
-  }
-
-  @HostListener('window:beforeunload')
-  onBeforeUnload() {
-    if (this.visitId) {
-      this.analyticsService.endVisit(this.visitId).subscribe({
-        next: (res) => {
-          console.log('Visit ended:', res.message);
-        },
-        error: (err) => {
-          console.error('Error ending visit:', err);
-        }
-      });
-    }
   }
 }

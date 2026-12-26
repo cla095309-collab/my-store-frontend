@@ -1,7 +1,7 @@
 .footer {
   text-align: center;
   padding: 15px;
-  background: #111;
-  color: white;
-  margin-top: 20px;
+  background: var(--header-background);
+  color: var(--text-inverse);
+  margin-top: var(--space-5);
 }

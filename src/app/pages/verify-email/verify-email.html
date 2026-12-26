@@ -1,0 +1,61 @@
+<div class="verify-email-page">
+  <div class="card">
+
+    <!-- BRAND -->
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l8 4v6c0 4.5-3.4 8.2-8 10-4.6-1.8-8-5.5-8-10V6l8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <h1>VELORA</h1>
+      <p>{{ translateService.translate('verifyEmailSubtitle') }}</p>
+    </div>
+
+    <!-- ✅ LOADING -->
+    <div class="state-box state-loading"
+         *ngIf="isLoading && !errorMessage && !successMessage"
+         role="status" aria-live="polite">
+      <div class="spinner-ring" aria-hidden="true">
+        <span class="spinner-dot"></span>
+      </div>
+      <p class="state-title">{{ translateService.translate('verifyEmailVerifying') }}</p>
+      <p class="state-desc">{{ translateService.translate('verifyEmailMoment') }}</p>
+    </div>
+
+    <!-- ✅ SUCCESS -->
+    <div class="state-box state-success" *ngIf="successMessage" role="status">
+      <div class="state-icon state-icon--success" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+        </svg>
+      </div>
+      <p class="success-message">{{ successMessage }}</p>
+    </div>
+
+    <!-- ✅ ERROR -->
+    <div class="state-box state-error" *ngIf="errorMessage" role="alert">
+      <div class="state-icon state-icon--error" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v4M12 16h.01"/>
+        </svg>
+      </div>
+      <p class="error-message">{{ errorMessage }}</p>
+    </div>
+
+    <!-- ✅ BACK -->
+    <div class="back-link" *ngIf="!isLoading">
+      <a routerLink="/">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V20h14V9.5"/>
+        </svg>
+        {{ translateService.translate('backToHome') }}
+      </a>
+    </div>
+
+  </div>
+</div>

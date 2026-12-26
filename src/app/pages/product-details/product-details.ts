@@ -2,7 +2,7 @@ import { Component, Inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
-
+import { TranslateService } from '../../services/translate.service';
 import { ProductService } from '../../services/product.service';
 import { Product , ProductColor } from '../../models/product';
 import { OrderForm } from '../../layout/order-form/order-form';
@@ -38,6 +38,7 @@ export class ProductDetails implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    public translateService: TranslateService,
     private productService: ProductService,
     @Inject(API_BASE_URL) apiBaseUrl: string
   ) {
@@ -55,11 +56,11 @@ export class ProductDetails implements OnInit {
      next: (product) => {
   this.product.set(product);
   this.selectedSize.set(product.sizes?.[0] ?? '');
+  const firstColor = product.colors?.[0] ?? null;
   const images = this.getProductImages(product);
-  this.selectedImage.set(images[0] ?? '');
+  this.selectedImage.set(firstColor?.images?.[0] ?? images[0] ?? '');
 
   this.loading.set(false);
-  const firstColor = product.colors?.[0] ?? null;
 this.selectedColor.set(firstColor);
 },
       error: (err) => {
@@ -127,6 +128,7 @@ isOutOfStock(): boolean {
 
 selectImage(image: string): void {
   this.selectedImage.set(image);
+  this.updateSelectedColor(image);
 }
 
 selectNextImage(product: Product): void {
@@ -137,7 +139,7 @@ selectNextImage(product: Product): void {
   const currentIndex = images.indexOf(this.selectedImage());
   const nextIndex = (currentIndex + 1) % images.length;
 
-  this.selectedImage.set(images[nextIndex]);
+  this.selectImage(images[nextIndex]);
 }
 
 selectPreviousImage(product: Product): void {
@@ -149,7 +151,16 @@ selectPreviousImage(product: Product): void {
   const previousIndex =
     (currentIndex - 1 + images.length) % images.length;
 
-  this.selectedImage.set(images[previousIndex]);
+  this.selectImage(images[previousIndex]);
+}
+
+private updateSelectedColor(image: string): void {
+  const colors = this.product()?.colors ?? [];
+  const color = colors.find(item => item.images?.includes(image));
+
+  if (color) {
+    this.selectedColor.set(color);
+  }
 }
 
 

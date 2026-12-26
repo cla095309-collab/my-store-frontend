@@ -1,23 +1,82 @@
-<h1>Our Products</h1>
+<section class="storefront">
 
-<div class="products">
+  <!-- ================= HERO PANEL (صورة متبدلة) ================= -->
+  <div class="hero-panel">
+    <!-- الصورة 1: ستريت وير صحراوي -->
+    <div class="hero-slide hero-slide--1" aria-hidden="true"></div>
+    <!-- الصورة 2: كلاسيك أنيق -->
+    <div class="hero-slide hero-slide--2" aria-hidden="true"></div>
 
-  <a class="product-card" *ngFor="let p of products$ | async"
-     [routerLink]="['/product', p._id ?? p.id]">
+    <div class="hero-overlay">
+      <span class="hero-eyebrow">{{ translateService.translate('heroEyebrow') }}</span>
+      <h1 class="hero-title">
+        {{ translateService.translate('heroTitleLine1') }}<br>
+        <span>{{ translateService.translate('heroTitleLine2') }}</span>
+      </h1>
+      <p class="hero-subtitle">
+        {{ translateService.translate('heroSubtitle') }}
+      </p>
+      <a class="hero-cta" href="#products">
+        {{ translateService.translate('shopNow') }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
 
-    <img [src]="resolveImageUrl(p.imageUrl ?? p.image ?? '')" [alt]="p.title" class="product-image">
+    <!-- مؤشرات الصورتين -->
+    <div class="hero-dots" aria-hidden="true">
+      <span class="dot dot--1"></span>
+      <span class="dot dot--2"></span>
+    </div>
+  </div>
 
-    <h2>{{ p.title }}</h2>
+  <!-- ================= HEADER ================= -->
+  <header class="products-header" id="products">
+    <span class="header-line" aria-hidden="true"></span>
+    <h2>{{ translateService.translate('ourProductsTitle') }}</h2>
+    <p>{{ translateService.translate('ourProductsSubtitle') }}</p>
+  </header>
 
-    
+  <!-- ================= PRODUCTS GRID ================= -->
+  <div class="products">
 
-    <p>{{ p.description }} </p>
+    <a class="product-card"
+       *ngFor="let p of products$ | async; let i = index"
+       [routerLink]="['/product', p._id ?? p.id]">
 
-    
+      <!-- الصورة -->
+      <div class="product-media">
+        <img
+          [src]="resolveImageUrl(p.imageUrl ?? p.image ?? '')"
+          [alt]="p.title"
+          class="product-image"
+          loading="lazy"
+        />
+        <span class="product-badge" *ngIf="i === 0">{{ translateService.translate('new') }}</span>
+        <div class="product-shine" aria-hidden="true"></div>
+      </div>
 
-    <h3>{{ p.price }} DA</h3>
+      <!-- المحتوى -->
+      <div class="product-body">
+        <h3 class="product-title">{{ p.title }}</h3>
+        <p class="product-desc">{{ p.description }}</p>
 
-    <span class="details-link">عرض التفاصيل</span>
-  </a>
+        <div class="product-footer">
+          <span class="product-price">
+            {{ p.price }} <small>{{ translateService.translate('currency') }}</small>
+          </span>
+          <span class="details-link">
+            {{ translateService.translate('viewDetails') }}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
+            </svg>
+          </span>
+        </div>
+      </div>
 
-</div>
+    </a>
+
+  </div>
+
+</section>

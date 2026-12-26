@@ -1,59 +1,203 @@
-<div class="toolbar">
-  <a routerLink="/admin" class="back-link">&larr; Back to dashboard</a>
-  <button type="button" class="ghost" (click)="refresh()" [disabled]="isLoading">
-    Refresh
-  </button>
-</div>
+<div class="analytics-wrapper">
 
-<h1>Analytics Dashboard</h1>
+  <!-- ================= TOOLBAR ================= -->
+  <header class="toolbar">
+    <a routerLink="/admin" class="back-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      {{ translateService.translate('backToDashboard') }}
+    </a>
+    <button type="button" class="btn btn-secondary" (click)="refresh()" [disabled]="isLoading()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+      </svg>
+      {{ translateService.translate('refresh') }}
+    </button>
+  </header>
 
-<p *ngIf="isLoading">Loading analytics...</p>
-<p *ngIf="!isLoading && errorMessage" class="message error">{{ errorMessage }}</p>
-
-<div *ngIf="!isLoading && data as d" class="content">
-  <div class="cards">
-    <div class="stat highlight">
-      <div class="label">Users online now</div>
-      <div class="value">{{ onlineVisitors }}</div>
+  <!-- ================= HEADER ================= -->
+  <div class="page-header">
+    <div class="page-header__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/>
+        <path d="M7 15l4-4 3 3 5-6"/>
+      </svg>
     </div>
-    <div class="stat">
-      <div class="label">Total Visitors</div>
-      <div class="value">{{ d.totals.totalVisitors }}</div>
-    </div>
-    <div class="stat">
-      <div class="label">Visitors Today</div>
-      <div class="value">{{ d.totals.visitorsToday }}</div>
-    </div>
-    <div class="stat">
-      <div class="label">Orders Today</div>
-      <div class="value">{{ d.totals.ordersToday }}</div>
-    </div>
-    <div class="stat">
-      <div class="label">Avg Time On Site</div>
-      <div class="value">{{ formatDuration(d.totals.averageTimeOnSiteSeconds) }}</div>
+    <div>
+      <h1>{{ translateService.translate('analyticsTitle') }}</h1>
+      <p class="page-header__subtitle">{{ translateService.translate('analyticsSubtitle') }}</p>
     </div>
   </div>
 
-  <div class="charts">
-    <div class="chart-card">
-      <h3>Visitors per day (last 14 days)</h3>
-      <div class="chart-wrap">
-        <canvas #visitorsCanvas></canvas>
+  <!-- ================= LOADING ================= -->
+  <div *ngIf="isLoading()" class="loading-container">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5]"></div>
+    <div class="skeleton-chart" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <!-- ================= ERROR ================= -->
+  <p *ngIf="!isLoading() && errorMessage()" class="message error">
+    {{ errorMessage() }}
+    <button type="button" class="retry-btn" (click)="refresh()">
+      {{ translateService.translate('analyticsRetry') }}
+    </button>
+  </p>
+
+  <!-- ================= CONTENT ================= -->
+  <div *ngIf="!isLoading() && data() as d" class="content">
+
+    <!-- STAT CARDS -->
+    <div class="cards">
+      <div class="stat highlight">
+        <div class="stat__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l5-5"/>
+          </svg>
+        </div>
+        <div class="label">{{ translateService.translate('usersOnline') }}</div>
+        <div class="value">{{ onlineVisitors() }}</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="label">{{ translateService.translate('analyticsStatTotalVisitors') }}</div>
+        <div class="value">{{ d.totals.totalVisitors }}</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+        </div>
+        <div class="label">{{ translateService.translate('analyticsStatVisitorsToday') }}</div>
+        <div class="value">{{ d.totals.visitorsToday }}</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <div class="label">{{ translateService.translate('analyticsStatOrdersToday') }}</div>
+        <div class="value">{{ d.totals.ordersToday }}</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat__icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+        </div>
+        <div class="label">{{ translateService.translate('analyticsStatAvgTimeOnSite') }}</div>
+        <div class="value">{{ formatDuration(d.totals.averageTimeOnSiteSeconds) }}</div>
       </div>
     </div>
 
-    <div class="chart-card">
-      <h3>Orders per week (recent)</h3>
-      <div class="chart-wrap">
-        <canvas #ordersCanvas></canvas>
+    <!-- ================= CHARTS + TABLE ================= -->
+    <div class="charts">
+
+      <div class="chart-card">
+        <header class="chart-card__head">
+          <h3>{{ translateService.translate('analyticsChartVisitorsPerDay') }}</h3>
+          <span class="chart-card__hint">{{ translateService.translate('analyticsChartLast14Days') }}</span>
+        </header>
+        <div class="chart-wrap"><canvas #visitorsCanvas></canvas></div>
       </div>
+
+      <div class="chart-card">
+        <header class="chart-card__head">
+          <h3>{{ translateService.translate('analyticsChartOrdersPerWeek') }}</h3>
+          <span class="chart-card__hint">{{ translateService.translate('analyticsChartRecent') }}</span>
+        </header>
+        <div class="chart-wrap"><canvas #ordersCanvas></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <header class="chart-card__head">
+          <h3>{{ translateService.translate('analyticsChartMostViewedProducts') }}</h3>
+          <span class="chart-card__hint">{{ translateService.translate('analyticsChartProxyMostOrdered') }}</span>
+        </header>
+        <div class="chart-wrap"><canvas #productsCanvas></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <header class="chart-card__head">
+          <h3>{{ translateService.translate('analyticsChartVisitorsBySource') }}</h3>
+          <span class="chart-card__hint">{{ translateService.translate('analyticsChartDistribution') }}</span>
+        </header>
+        <div class="chart-wrap"><canvas #sourceCanvas></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <header class="chart-card__head">
+          <h3>{{ translateService.translate('analyticsChartOrdersBySource') }}</h3>
+          <span class="chart-card__hint">{{ translateService.translate('analyticsChartDistribution') }}</span>
+        </header>
+        <div class="chart-wrap"><canvas #ordersSourceCanvas></canvas></div>
+      </div>
+
+      <section class="referrer-table">
+        <header class="referrer-table__head">
+          <div class="referrer-table__icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </div>
+          <div>
+            <h3>{{ translateService.translate('analyticsTableTitle') }}</h3>
+            <p class="referrer-table__hint">{{ translateService.translate('analyticsTableSubtitle') }}</p>
+          </div>
+        </header>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ translateService.translate('analyticsTableColSource') }}</th>
+                <th class="num">{{ translateService.translate('analyticsTableColVisits') }}</th>
+                <th class="num">{{ translateService.translate('analyticsTableColShare') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of d.sourceTraffic">
+                <td><span class="source-pill">{{ item.source }}</span></td>
+                <td class="num">{{ item.count }}</td>
+                <td class="num">
+                  <div class="share-cell">
+                    <div class="share-bar">
+                      <div class="share-bar__fill"
+                           [style.width]="(d.totals.totalVisitors > 0 ? (item.count / d.totals.totalVisitors) * 100 : 0) + '%'"></div>
+                    </div>
+                    <span class="share-value">
+                      {{ d.totals.totalVisitors > 0
+                          ? ((item.count / d.totals.totalVisitors) * 100).toFixed(1) + '%'
+                          : '0%' }}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="d.sourceTraffic.length === 0">
+                <td colspan="3" class="empty-cell">{{ translateService.translate('analyticsTableEmpty') }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </div>
 
-    <div class="chart-card">
-      <h3>Most viewed products (proxy: most ordered)</h3>
-      <div class="chart-wrap">
-        <canvas #productsCanvas></canvas>
-      </div>
-    </div>
   </div>
 </div>

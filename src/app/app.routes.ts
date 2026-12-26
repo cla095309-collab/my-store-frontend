@@ -7,6 +7,7 @@ import { AdminLogin } from './pages/admin-login/admin-login';
 import { AdminInventory } from './pages/admin-inventory/admin-inventory';
 import { adminAuthGuard } from './auth/auth.guard';
 import { adminGuestGuard } from './auth/guest.guard';
+import { AdminSettings } from './pages/admin-settings/admin-settings';
 
 export const routes: Routes = [
    
@@ -21,5 +22,28 @@ export const routes: Routes = [
   loadComponent: () =>
     import('./pages/product-details/product-details')
       .then(m => m.ProductDetails)
-}
+},
+{
+  path: 'admin/settings',
+  component: AdminSettings,
+  canActivate: [adminAuthGuard]
+},
+{
+  path: 'verify-email',
+  loadComponent: () =>
+    import('./pages/verify-email/verify-email')
+      .then(m => m.VerifyEmail)
+},
+{
+  path: 'forgot-password',
+  loadComponent: () =>
+    import('./pages/forgot-password/forgot-password')
+      .then(m => m.ForgotPassword)
+},
+{
+  path: 'reset-password',
+  loadComponent: () =>
+    import('./pages/reset-password/reset-password')
+      .then(m => m.ResetPassword)
+},
 ];

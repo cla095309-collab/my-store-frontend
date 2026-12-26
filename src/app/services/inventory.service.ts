@@ -28,7 +28,9 @@ export class InventoryService {
   }
 
   list(): Observable<InventoryProduct[]> {
-    return this.http.get<InventoryProduct[]>(this.productsUrl);
+    return this.http.get<InventoryProduct[]>(this.productsUrl, {
+      params: { includeInactive: 'true' },
+    });
   }
 
   create(payload: Partial<InventoryProduct>): Observable<CreateProductResponse> {

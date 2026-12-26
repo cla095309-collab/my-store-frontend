@@ -17,9 +17,9 @@
       {{ product.description }}
     </p>
 
-    <div class="price">
-      {{ product.price }} DA
-    </div>
+   <div class="price">
+  {{ product.price }} {{ translateService.translate('currency') }}
+</div>
 
     <!-- Order Form -->
     <div class="order-section">

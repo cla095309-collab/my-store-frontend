@@ -1,74 +1,305 @@
-<div class="realtime">
-  <div class="pill">Users online now: {{ onlineVisitors }}</div>
-  <div *ngIf="infoMessage" class="pill info">{{ infoMessage }}</div>
-</div>
-<button type="button" class="ghost" (click)="refreshData()">Refresh</button>
+<!-- ================= TOP BAR ================= -->
+<div class="topbar">
+  <div class="realtime">
+    <div class="pill pill--live">
+      <span class="live-dot" aria-hidden="true"></span>
+      {{ translateService.translate('usersOnline') }}:
+      <strong>{{ onlineVisitors }}</strong>
+    </div>
+    <div *ngIf="infoMessage" class="pill pill--info">{{ infoMessage }}</div>
+  </div>
 
+  <button type="button" class="refresh-btn" (click)="refreshData()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+    </svg>
+    {{ translateService.translate('refresh') }}
+  </button>
+</div>
+
+<!-- ================= KPI STATS ================= -->
+<div class="kpi-grid">
+  <article class="kpi kpi--primary">
+    <div class="kpi__icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <path d="M3 6h18M16 10a4 4 0 01-8 0"/>
+      </svg>
+    </div>
+    <div class="kpi__meta">
+      <span class="kpi__label">{{ translateService.translate('kpiTotalOrders') }}</span>
+      <span class="kpi__value">{{ stats.total }}</span>
+    </div>
+  </article>
+
+  <article class="kpi kpi--pending">
+    <div class="kpi__icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+    </div>
+    <div class="kpi__meta">
+      <span class="kpi__label">{{ translateService.translate('kpiPending') }}</span>
+      <span class="kpi__value">{{ stats.pending }}</span>
+    </div>
+  </article>
+
+  <article class="kpi kpi--confirmed">
+    <div class="kpi__icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 13l4 4L19 7"/>
+      </svg>
+    </div>
+    <div class="kpi__meta">
+      <span class="kpi__label">{{ translateService.translate('kpiConfirmed') }}</span>
+      <span class="kpi__value">{{ stats.confirmed }}</span>
+    </div>
+  </article>
+
+  <article class="kpi kpi--delivered">
+    <div class="kpi__icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+    </div>
+    <div class="kpi__meta">
+      <span class="kpi__label">{{ translateService.translate('kpiDelivered') }}</span>
+      <span class="kpi__value">{{ stats.delivered }}</span>
+    </div>
+  </article>
+
+  <article class="kpi kpi--revenue">
+    <div class="kpi__icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+      </svg>
+    </div>
+    <div class="kpi__meta">
+      <span class="kpi__label">{{ translateService.translate('kpiRevenue') }}</span>
+      <span class="kpi__value kpi__value--sm">
+        {{ stats.revenue | number:'1.0-0' }}
+        <small>{{ translateService.translate('currency') }}</small>
+      </span>
+    </div>
+  </article>
+</div>
+
+<!-- ================= FILTERS ================= -->
 <div class="filters">
-  <input
-    type="text"
-    placeholder="Search customer..."
-    [(ngModel)]="searchText"
-    aria-label="Search orders"
-  />
+  <div class="filter-search">
+    <svg class="filter-search__icon" width="18" height="18" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M21 21l-4.3-4.3"/>
+    </svg>
+    <input
+      type="text"
+      [placeholder]="translateService.translate('searchCustomer')"
+      [ngModel]="searchText"
+      (ngModelChange)="onSearchChange($event)"
+      [attr.aria-label]="translateService.translate('searchOrders')"
+    />
+  </div>
 
-  <select [(ngModel)]="statusFilter">
-    <option value="">All</option>
-    <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
-  </select>
+  <!-- Status Chips -->
+  <div class="chips" role="tablist" aria-label="Filter by status">
+    <button
+      type="button"
+      class="chip"
+      [class.chip--active]="statusFilter === ''"
+      (click)="onStatusChange('')"
+    >
+      {{ translateService.translate('all') }}
+    </button>
 
-  <a routerLink="/admin/analytics" class="analytics-link">Analytics</a>
-  <a routerLink="/admin/inventory" class="analytics-link">Inventory</a>
+    <button
+      type="button"
+      class="chip"
+      *ngFor="let s of statusOptions"
+      [class.chip--active]="statusFilter === s"
+      [ngClass]="'chip--' + s"
+      (click)="onStatusChange(s)"
+    >
+      <span class="chip__dot" aria-hidden="true"></span>
+      {{ translateService.translate(s) }}
+    </button>
+  </div>
+
+  <nav class="nav-links" aria-label="Admin sections">
+    <a routerLink="/admin/analytics" class="analytics-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v18h18"/>
+        <path d="M7 15l4-4 3 3 5-6"/>
+      </svg>
+      {{ translateService.translate('analytics') }}
+    </a>
+    <a routerLink="/admin/inventory" class="analytics-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+        <path d="M3 12l9 4 9-4"/>
+        <path d="M3 17l9 4 9-4"/>
+      </svg>
+      {{ translateService.translate('inventory') }}
+    </a>
+    <a routerLink="/admin/settings" class="analytics-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H2a2 2 0 110-4h.09A1.65 1.65 0 004.6 8a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V2a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H22a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      {{ translateService.translate('settings') }}
+    </a>
+  </nav>
 </div>
-<h1>Orders Dashboard</h1>
 
-<div *ngIf="isLoading" class="skeleton-list" aria-label="Loading orders">
+<!-- ================= TITLE ================= -->
+<h1 class="page-title">{{ translateService.translate('ordersDashboard') }}</h1>
+
+<!-- ================= LOADING ================= -->
+<div
+  *ngIf="isLoading"
+  class="skeleton-list"
+  [attr.aria-label]="translateService.translate('loadingOrders')"
+>
   <div class="skeleton sk-line" *ngFor="let _ of [0, 1, 2, 3, 4, 5]"></div>
 </div>
-<p *ngIf="!isLoading && errorMessage">{{ errorMessage }}</p>
-<p *ngIf="!isLoading && !errorMessage && orders.length === 0">No orders yet.</p>
-<p *ngIf="!isLoading && !errorMessage && orders.length > 0 && filteredOrders.length === 0">
-  No matching orders.
+
+<!-- ================= ERROR / EMPTY ================= -->
+<p *ngIf="!isLoading && errorMessage" class="error-state">{{ errorMessage }}</p>
+
+<p *ngIf="!isLoading && !errorMessage && orders.length === 0" class="empty-state">
+  <span class="empty-state__icon" aria-hidden="true">📦</span>
+  {{ translateService.translate('noOrders') }}
 </p>
 
-<div class="table-container" *ngIf="!isLoading && !errorMessage && filteredOrders.length > 0">
+<p *ngIf="!isLoading && !errorMessage && orders.length > 0 && totalFiltered === 0" class="empty-state">
+  <span class="empty-state__icon" aria-hidden="true">🔎</span>
+  {{ translateService.translate('noMatchingOrders') }}
+</p>
+
+<!-- ================= TABLE ================= -->
+<div class="table-container" *ngIf="!isLoading && !errorMessage && totalFiltered > 0">
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Phone</th>
-        <th>Address</th>
-        <th>Size</th>
-        <th>Color</th>
-        <th>Product</th>
-        <th>Quantity</th>
-        <th>Status</th>
-        <th>Order Date</th>
+        <th>{{ translateService.translate('name') }}</th>
+        <th>{{ translateService.translate('phone') }}</th>
+        <th>{{ translateService.translate('address') }}</th>
+        <th>{{ translateService.translate('size') }}</th>
+        <th>{{ translateService.translate('color') }}</th>
+        <th>{{ translateService.translate('product') }}</th>
+        <th>{{ translateService.translate('quantity') }}</th>
+        <th>{{ translateService.translate('totalAmount') }}</th>
+        <th>{{ translateService.translate('status') }}</th>
+        <th class="th-sort">{{ translateService.translate('orderDate') }}</th>
       </tr>
     </thead>
     <tbody>
-      <tr (click)="openOrder(order._id)" *ngFor="let order of filteredOrders">
+      <tr (click)="openOrder(order._id)" *ngFor="let order of paginatedOrders; let i = index"
+          [style.animation-delay.ms]="i * 25">
         <td>{{ order.customerName }}</td>
         <td>{{ order.phone }}</td>
-        <td>{{ order.address }}</td>
+        <td class="address-cell" [title]="translateAddress(order.address)">
+          {{ translateAddress(order.address) }}
+        </td>
         <td>{{ order.size }}</td>
         <td>{{ order.color ?? '-' }}</td>
-        <td>{{ order.product }}</td>
+        <td class="product-cell" [title]="order.product">{{ order.product }}</td>
         <td>{{ order.quantity }}</td>
+        <td class="total-cell">
+          {{ order.totalPrice }} {{ translateService.translate('currency') }}
+        </td>
         <td>
-          
-          <span class="status-badge" [ngClass]="{
-            'status-pending': order.status === 'pending',
-            'status-completed': order.status === 'completed',
-            'status-cancelled': order.status === 'cancelled',
-            'status-delivered': order.status === 'delivered',
-            'status-confirmed': order.status === 'confirmed'
-          }">
-            {{ order.status }}
+          <span
+            class="status-badge"
+            [ngClass]="{
+              'status-pending': order.status === 'pending',
+              'status-completed': order.status === 'completed',
+              'status-cancelled': order.status === 'cancelled',
+              'status-delivered': order.status === 'delivered',
+              'status-confirmed': order.status === 'confirmed'
+            }"
+          >
+            {{ translateService.translate(order.status) }}
           </span>
         </td>
-        <td>{{ order.orderDate | date: 'short' }}</td>
+        <td class="date-cell">{{ order.orderDate | date: 'short' }}</td>
       </tr>
     </tbody>
   </table>
+</div>
+
+<!-- ================= PAGINATION ================= -->
+<div class="pagination" *ngIf="!isLoading && !errorMessage && totalFiltered > 0">
+  <span class="pagination__info">
+    {{ translateService.translate('paginationShowing') }}
+    <strong>{{ pageStart }}–{{ pageEnd }}</strong>
+    {{ translateService.translate('paginationOf') }}
+    <strong>{{ totalFiltered }}</strong>
+    {{ translateService.translate('paginationOrders') }}
+  </span>
+
+  <label class="pagination__size-wrap">
+    <span class="pagination__size-label">{{ translateService.translate('perPageLabel') }}</span>
+    <select
+      class="pagination__size"
+      (change)="setPageSize(+$any($event.target).value)"
+    >
+      <option value="5"  [selected]="pageSize === 5">5</option>
+      <option value="10" [selected]="pageSize === 10">10</option>
+      <option value="20" [selected]="pageSize === 20">20</option>
+      <option value="50" [selected]="pageSize === 50">50</option>
+    </select>
+  </label>
+
+  <nav class="pagination__nav" *ngIf="totalPages > 1" aria-label="Orders pages">
+    <button
+      type="button"
+      class="pagination__btn"
+      [disabled]="currentPage === 1"
+      (click)="prevPage()"
+      aria-label="Previous page"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      {{ translateService.translate('paginationPrev') }}
+    </button>
+
+    <ng-container *ngFor="let p of visiblePageNumbers">
+      <span *ngIf="p === '...'" class="pagination__dots" aria-hidden="true">…</span>
+      <button
+        *ngIf="p !== '...'"
+        type="button"
+        class="pagination__page"
+        [class.is-active]="p === currentPage"
+        (click)="goToPage(p)"
+      >{{ p }}</button>
+    </ng-container>
+
+    <button
+      type="button"
+      class="pagination__btn"
+      [disabled]="currentPage === totalPages"
+      (click)="nextPage()"
+      aria-label="Next page"
+    >
+      {{ translateService.translate('paginationNext') }}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6"/>
+      </svg>
+    </button>
+  </nav>
 </div>

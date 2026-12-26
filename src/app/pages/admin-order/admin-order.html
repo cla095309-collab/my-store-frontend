@@ -1,103 +1,545 @@
-<div class="toolbar">
-  <a routerLink="/admin" class="back-link">&larr; Back to dashboard</a>
-  <div class="actions">
-    <button type="button" class="ghost" (click)="refresh()" [disabled]="isLoading || isExporting">
-      Refresh
+<!-- ================= TOOLBAR ================= -->
+<header class="toolbar">
+  <a routerLink="/admin" class="back-link">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+    </svg>
+    {{ languageService.translate('backToDashboard') }}
+  </a>
+
+  <div class="toolbar-actions">
+    <button type="button" class="btn btn-ghost" (click)="refresh()" [disabled]="isLoading || isExporting">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+      </svg>
+      {{ languageService.translate('refresh') }}
     </button>
-    <button type="button" class="ghost" (click)="exportPdf()" [disabled]="isLoading || isExporting">
-      {{ isExporting ? 'Exporting...' : 'Export PDF' }}
+
+    <button type="button" class="btn btn-primary" (click)="exportPdf()" [disabled]="isLoading || isExporting">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+      </svg>
+      {{ isExporting ? languageService.translate('exporting') : languageService.translate('exportPdf') }}
     </button>
   </div>
+</header>
+
+<!-- ================= LOADING ================= -->
+<div *ngIf="isLoading" class="loading-state">
+  <div class="spinner" aria-hidden="true"></div>
+  <p>{{ languageService.translate('loadingOrder') }}</p>
 </div>
 
-<h1>Order Details</h1>
+<!-- ================= TOAST ================= -->
+<div *ngIf="toastMessage"
+     class="toast"
+     [class.toast--success]="toastType === 'success'"
+     [class.toast--error]="toastType === 'error'"
+     role="status"
+     aria-live="polite">
+  <span class="toast-icon" aria-hidden="true">
+    <svg *ngIf="toastType === 'success'" width="18" height="18"
+         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+    </svg>
+    <svg *ngIf="toastType === 'error'" width="18" height="18"
+         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 8v4M12 16h.01"/>
+    </svg>
+  </span>
+  <span class="toast-message">{{ toastMessage }}</span>
+  <button type="button" class="toast-close" (click)="closeToast()" aria-label="Close">×</button>
+</div>
 
-<p *ngIf="isLoading">Loading order...</p>
-<p *ngIf='!isLoading && errorMessage' class="message error">{{ errorMessage }}</p>
-<p *ngIf="!isLoading && successMessage" class="message success">{{ successMessage }}</p>
+<!-- ================= ORDER CONTENT ================= -->
+<ng-container *ngIf="!isLoading && order">
 
-<div *ngIf="!isLoading && order " class="card">
-  <div class="grid">
-    <div class="field">
-      <div class="label">Order ID</div>
-      <div class="value mono">{{ order._id }}</div>
+  <!-- HERO -->
+  <div class="order-hero">
+    <div class="hero-left">
+      <div class="hero-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+          <path d="M3 6h18M16 10a4 4 0 01-8 0"/>
+        </svg>
+      </div>
+
+      <div class="hero-text">
+        <div class="hero-label">
+          {{ languageService.translate('orderNumber') }}
+        </div>
+        <h1 class="hero-id mono">{{ order._id }}</h1>
+      </div>
     </div>
-    <div class="field">
-      <div class="label">Customer</div>
-      <div class="value">{{ order.customerName }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Phone</div>
-      <div class="value mono">{{ order.phone }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Address</div>
-      <div class="value">{{ order.address }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Product</div>
-      <div class="value">{{ order.product }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Size</div>
-      <div class="value">{{ order.size ?? '-' }}</div>
-    </div>
-    <div class="field">
-       <div class="label">Color</div>
-       <div class="value">{{ order.color ?? '-' }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Quantity</div>
-      <div class="value">{{ order.quantity ?? '-' }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Order Date</div>
-      <div class="value">{{ order.orderDate | date: 'medium' }}</div>
-    </div>
-    <div class="field">
-      <div class="label">Current Status</div>
-      <div class="value">
-        <span
-          class="status"
-          [ngClass]="{
-            'status-pending': order.status === 'pending',
-            'status-confirmed': order.status === 'confirmed',
-            'status-delivered': order.status === 'delivered',
-            'status-cancelled': order.status === 'cancelled',
-            'status-completed': order.status === 'completed'
-          }"
-        >
-          {{ order.status }}
-        </span>
+
+    <div class="hero-right">
+      <span class="status-badge"
+            [ngClass]="{
+              'status-pending':   order.status === 'pending',
+              'status-confirmed': order.status === 'confirmed',
+              'status-delivered': order.status === 'delivered',
+              'status-cancelled': order.status === 'cancelled',
+              'status-completed': order.status === 'completed'
+            }">
+        {{ languageService.translate(order.status) }}
+      </span>
+
+      <div class="hero-date">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        {{ order.orderDate | date: 'medium' }}
       </div>
     </div>
   </div>
 
-  <div class="divider"></div>
+  <!-- MAIN CARD -->
+  <div class="card">
 
-  <div class="controls">
-    <label class="control">
-      <span>Status</span>
-      <select name="status" [(ngModel)]="order.status" [disabled]="isSaving || isDeleting">
-        <option value="pending">Pending</option>
-        <option value="confirmed">Confirmed</option>
-        <option value="delivered">Delivered</option>
-        <option value="cancelled">Cancelled</option>
-        <option value="completed">Completed</option>
-      </select>
-    </label>
+    <!-- ========== CUSTOMER ========== -->
+    <section class="form-section">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">👤</span>
+        <h2>{{ languageService.translate('customerInformation') }}</h2>
+      </div>
 
-    <div class="buttons">
-      <button type="button" (click)="updateStatus()" [disabled]="isSaving || isDeleting">
-        {{ isSaving ? 'Saving...' : 'Save' }}
-      </button>
+      <div class="grid">
+        <div class="field">
+          <label for="customerName">
+            {{ languageService.translate('customer') }}
+          </label>
+
+          <input
+            id="customerName"
+            name="customerName"
+            type="text"
+            [(ngModel)]="order.customerName"
+            [disabled]="isSaving || isDeleting"
+          />
+        </div>
+
+        <div class="field">
+          <label for="phone">
+            {{ languageService.translate('phone') }}
+          </label>
+
+          <input
+            id="phone"
+            name="phone"
+            type="text"
+            [(ngModel)]="order.phone"
+            [disabled]="isSaving || isDeleting"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PRODUCT ========== -->
+    <section class="form-section">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">🏷️</span>
+        <h2>{{ languageService.translate('productInformation') }}</h2>
+      </div>
+
+      <div class="grid">
+        <div class="field field--wide">
+          <label for="product">
+            {{ languageService.translate('product') }}
+          </label>
+
+          <input
+            id="product"
+            name="product"
+            type="text"
+            [(ngModel)]="order.product"
+            [disabled]="isSaving || isDeleting"
+          />
+        </div>
+
+        <div class="field">
+          <label for="size">
+            {{ languageService.translate('size') }}
+          </label>
+
+          <select
+            id="size"
+            name="size"
+            [(ngModel)]="order.size"
+            [disabled]="isSaving || isDeleting || availableSizes.length === 0"
+          >
+            <option value="">
+              {{ languageService.translate('selectSize') }}
+            </option>
+
+            <option *ngFor="let size of availableSizes" [value]="size">
+              {{ size }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="color">
+            {{ languageService.translate('color') }}
+          </label>
+
+          <select
+            id="color"
+            name="color"
+            [(ngModel)]="order.color"
+            [disabled]="isSaving || isDeleting || availableColors.length === 0"
+          >
+            <option value="">
+              {{ languageService.translate('selectColor') }}
+            </option>
+
+            <option *ngFor="let color of availableColors" [value]="color.name">
+              {{ color.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="price">
+            {{ languageService.translate('productPrice') }} (DZD)
+          </label>
+
+          <input
+            id="price"
+            type="number"
+            min="0"
+            [(ngModel)]="order.price"
+            [disabled]="isSaving || isDeleting"
+            class="price-input"
+          />
+        </div>
+
+        <div class="field">
+          <label for="quantity">
+            {{ languageService.translate('quantity') }}
+          </label>
+
+          <input
+            id="quantity"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="order.quantity"
+            [disabled]="isSaving || isDeleting"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SHIPPING ========== -->
+    <section class="form-section">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">🚚</span>
+        <h2>{{ languageService.translate('shippingInformation') }}</h2>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="wilaya">
+            {{ languageService.translate('wilaya') }}
+          </label>
+
+          <select
+            id="wilaya"
+            name="wilaya"
+            [(ngModel)]="order.wilaya"
+            (ngModelChange)="onWilayaChange()"
+            [disabled]="isSaving || isDeleting"
+          >
+            <option value="">
+              {{ languageService.translate('selectWilaya') }}
+            </option>
+
+            <option *ngFor="let wilaya of wilayas" [value]="wilaya.value">
+              {{ wilaya.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="municipality">
+            {{ languageService.translate('municipality') }}
+          </label>
+
+          <select
+            id="municipality"
+            name="municipality"
+            [(ngModel)]="order.municipality"
+            [disabled]="isSaving || isDeleting || !order.wilaya"
+          >
+            <option value="">
+              {{ languageService.translate('selectMunicipality') }}
+            </option>
+
+            <option *ngFor="let municipality of municipalities" [value]="municipality.value">
+              {{ municipality.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="shippingType">
+            {{ languageService.translate('shippingType') }}
+          </label>
+
+          <select
+            id="shippingType"
+            name="shippingType"
+            [(ngModel)]="order.shippingType"
+            (ngModelChange)="onShippingTypeChange()"
+            [disabled]="isSaving || isDeleting"
+          >
+            <option value="home">
+              {{ languageService.translate('homeDelivery') }}
+            </option>
+
+            <option value="desk">
+              {{ languageService.translate('stopDesk') }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="shippingPrice">
+            {{ languageService.translate('shippingPrice') }} ({{ languageService.translate('currency') }})
+          </label>
+
+          <input
+            id="shippingPrice"
+            type="number"
+            min="0"
+            [(ngModel)]="order.shippingPrice"
+            [disabled]="isSaving || isDeleting"
+          />
+        </div>
+
+        <div class="field field--wide">
+          <label for="address">
+            {{ languageService.translate('fullAddress') }}
+          </label>
+
+          <input
+            id="address"
+            name="address"
+            type="text"
+            [ngModel]="translateAddress(order.address)"
+            readonly
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SUMMARY ========== -->
+    <section class="summary-section">
+      <div class="section-header">
+        <span class="section-icon" aria-hidden="true">💰</span>
+        <h2>{{ languageService.translate('orderSummary') }}</h2>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">
+            {{ languageService.translate('unitPrice') }}
+          </span>
+          <span class="summary-value">{{ order.price }} {{ languageService.translate('currency') }}</span>
+        </div>
+
+        <div class="summary-item">
+          <span class="summary-label">
+            {{ languageService.translate('quantity') }}
+          </span>
+          <span class="summary-value">{{ order.quantity ?? '-' }}</span>
+        </div>
+
+        <div class="summary-item">
+          <span class="summary-label">
+            {{ languageService.translate('shipping') }}
+          </span>
+          <span class="summary-value">{{ order.shippingPrice  }} {{ languageService.translate('currency') }}</span>
+        </div>
+
+        <div class="summary-item summary-total">
+          <span class="summary-label">
+            {{ languageService.translate('totalPrice') }}
+          </span>
+
+          <span class="total-value">
+           {{
+  order.price * (order.quantity ?? 0) +
+  order.shippingPrice
+}} {{ languageService.translate('currency') }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ACTIONS ========== -->
+    <div class="actions-bar">
+      <div class="action-group">
+        <label for="status">
+          {{ languageService.translate('orderStatus') }}
+        </label>
+
+        <select
+          id="status"
+          name="status"
+          [(ngModel)]="order.status"
+          [disabled]="isSaving || isDeleting"
+        >
+          <option value="pending">{{ languageService.translate('pending') }}</option>
+          <option value="confirmed">{{ languageService.translate('confirmed') }}</option>
+          <option value="delivered">{{ languageService.translate('delivered') }}</option>
+          <option value="cancelled">{{ languageService.translate('cancelled') }}</option>
+          <option value="completed">{{ languageService.translate('completed') }}</option>
+        </select>
+      </div>
+
+      <div class="action-buttons">
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="deleteOrder()"
+          [disabled]="isDeleting || isSaving"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
+          </svg>
+
+          {{ isDeleting
+            ? languageService.translate('deleting')
+            : languageService.translate('delete') }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary btn-lg"
+          (click)="updateStatus()"
+          [disabled]="isSaving || isDeleting"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+
+          {{ isSaving
+            ? languageService.translate('saving')
+            : languageService.translate('saveChanges') }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</ng-container>
+
+<!-- ================= REVIEW MODAL ================= -->
+<div class="modal-overlay" *ngIf="showReviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.34 16a2 2 0 001.73 3z"/>
+        </svg>
+      </div>
+
+      <h2 id="reviewTitle">
+        {{ languageService.translate('reviewChanges') }}
+      </h2>
+
+      <p>
+        {{ languageService.translate('reviewChangesMessage') }}
+      </p>
+    </div>
+
+    <div class="changes-table" *ngIf="getOrderChanges().length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ languageService.translate('field') }}</th>
+            <th>{{ languageService.translate('oldValue') }}</th>
+            <th>{{ languageService.translate('newValue') }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let change of getOrderChanges()">
+            <td>{{ change.field }}</td>
+            <td class="old-value">{{ change.oldValue }}</td>
+            <td class="new-value">{{ change.newValue }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="modal-actions">
       <button
         type="button"
-        class="danger"
-        (click)="deleteOrder()"
-        [disabled]="isDeleting || isSaving"
+        class="btn btn-ghost"
+        (click)="closeReview()"
+        [disabled]="isSaving"
       >
-        {{ isDeleting ? 'Deleting...' : 'Delete' }}
+        {{ languageService.translate('cancel') }}
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="confirmSave()"
+        [disabled]="isSaving"
+      >
+        {{ isSaving
+          ? languageService.translate('saving')
+          : languageService.translate('confirmAndSave') }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DELETE MODAL ================= -->
+<div class="modal-overlay" *ngIf="showDeleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="modal modal-danger">
+    <div class="modal-header">
+      <div class="modal-icon modal-icon--danger" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
+        </svg>
+      </div>
+
+      <h2 id="deleteTitle">
+        {{ languageService.translate('deleteOrder') }}
+      </h2>
+
+      <p>
+        {{ languageService.translate('deleteOrderWarning') }}
+      </p>
+    </div>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        (click)="closeDeleteModal()"
+        [disabled]="isDeleting"
+      >
+        {{ languageService.translate('cancel') }}
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-danger"
+        (click)="confirmDelete()"
+        [disabled]="isDeleting"
+      >
+        {{ isDeleting
+          ? languageService.translate('deleting')
+          : languageService.translate('deletePermanently') }}
       </button>
     </div>
   </div>

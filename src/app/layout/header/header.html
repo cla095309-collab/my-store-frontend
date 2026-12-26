@@ -1,12 +1,69 @@
-<header class="header">
-  <h2>VELORA</h2>
 
-  <nav>
-    <a routerLink="/">Home</a>
-    
-  
-    <button *ngIf="auth.isLoggedIn()" type="button" class="logout" (click)="logout()">
-      Logout
+<header class="header">
+  <a class="brand" routerLink="/" aria-label="Velora Home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6L12 2z"/>
+      </svg>
+    </span>
+    <h2>VELORA</h2>
+  </a>
+
+  <nav class="nav">
+    <a routerLink="/" class="nav-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5"/>
+        <path d="M5 9.5V20h14V9.5"/>
+        <path d="M9 20v-6h6v6"/>
+      </svg>
+     
+    </a>
+
+    <a href="/admin" class="nav-item">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="10" cy="7" r="4"/>
+  <path d="M3 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2"/>
+  <path d="M19 11l2 1-0.5 2.2L19 15l-1.5-.8L17 12l2-1z"/>
+</svg>
+      
+    </a>
+
+    <!-- قائمة اللغة المخصصة -->
+    <div class="lang-wrap" *ngIf="auth.isLoggedIn()">
+      <svg class="lang-globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+
+      <select
+        class="lang-select"
+        [value]="languageService.language()"
+        (change)="changeLanguage($any($event.target).value)"
+        aria-label="Select language"
+      >
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="ar">العربية</option>
+      </select>
+
+      <svg class="lang-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 9l6 6 6-6"/>
+      </svg>
+    </div>
+
+    <button
+      *ngIf="auth.isLoggedIn()"
+      type="button"
+      class="logout nav-item"
+      (click)="logout()"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <path d="M16 17l5-5-5-5"/>
+        <path d="M21 12H9"/>
+      </svg>
+      
     </button>
   </nav>
 </header>
