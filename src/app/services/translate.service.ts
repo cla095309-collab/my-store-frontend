@@ -318,6 +318,7 @@ deletePermanently: 'Delete Permanently',
     updatePasswordFailed: 'Failed to update password',
     settingsLoadFailed: 'Failed to load store settings',
     settingsSaveFailed: 'Failed to save settings',
+    settingsSaved: 'Settings saved successfully',
 
 
         // === Wilayas ===
@@ -395,7 +396,19 @@ imageUploadFailed: 'Failed to upload image.',
 colorAdded: 'Color added successfully.',
 productCreated: 'Product created successfully.',
 productCreateFailed: 'Failed to create product.',
-inventoryLoadFailed: 'Failed to load inventory.',
+    inventoryLoadFailed: 'Failed to load inventory.',
+    marketingLinkCopied: 'Marketing link copied to {platform}.',
+    copyLinkFailed: 'Failed to copy the marketing link.',
+    imagesUploadedCount: '{count} images uploaded successfully.',
+    titleRequired: 'Product title is required.',
+    priceInvalid: 'Please enter a valid price.',
+    stockInvalid: 'Please enter a valid stock quantity.',
+    uploadImagesFirst: 'Please upload the selected images first.',
+    colorNameRequired: 'Color name is required.',
+    uploadProductImagesFirst: 'Please upload product images first.',
+    selectColorImage: 'Please select at least one image for this color.',
+    colorAlreadyExists: 'This color already exists.',
+    closeNotification: 'Close notification',
 
 
 confirmDeleteTitle: 'Delete product?',
@@ -416,6 +429,14 @@ confirmDeleteMessage: 'Are you sure you want to permanently delete this product?
     pdfExportFailed: 'Failed to export PDF.',
 
     paginationOrders: 'orders',
+
+
+
+    kpiTotalOrders: 'Total Orders',
+kpiPending: 'Pending Orders',
+kpiConfirmed: 'Confirmed Orders',
+kpiDelivered: 'Delivered Orders',
+kpiRevenue: 'Total Revenue',
    
   },
 
@@ -733,6 +754,7 @@ confirmDeleteMessage: 'Are you sure you want to permanently delete this product?
     updatePasswordFailed: 'Échec de la mise à jour du mot de passe',
     settingsLoadFailed: 'Échec du chargement des paramètres',
     settingsSaveFailed: 'Échec de l’enregistrement des paramètres',
+    settingsSaved: 'Paramètres enregistrés avec succès',
 
 
         // === Wilayas ===
@@ -809,7 +831,19 @@ imageUploadFailed: 'Échec du téléversement de l’image.',
 colorAdded: 'Couleur ajoutée avec succès.',
 productCreated: 'Produit créé avec succès.',
 productCreateFailed: 'Échec de la création du produit.',
-inventoryLoadFailed: 'Échec du chargement du stock.',
+    inventoryLoadFailed: 'Échec du chargement du stock.',
+    marketingLinkCopied: 'Lien marketing copié vers {platform}.',
+    copyLinkFailed: 'Impossible de copier le lien marketing.',
+    imagesUploadedCount: '{count} images téléversées avec succès.',
+    titleRequired: 'Le nom du produit est obligatoire.',
+    priceInvalid: 'Veuillez saisir un prix valide.',
+    stockInvalid: 'Veuillez saisir une quantité de stock valide.',
+    uploadImagesFirst: 'Veuillez d’abord téléverser les images sélectionnées.',
+    colorNameRequired: 'Le nom de la couleur est obligatoire.',
+    uploadProductImagesFirst: 'Veuillez d’abord téléverser les images du produit.',
+    selectColorImage: 'Veuillez sélectionner au moins une image pour cette couleur.',
+    colorAlreadyExists: 'Cette couleur existe déjà.',
+    closeNotification: 'Fermer la notification',
 
 
 confirmDeleteTitle: 'Supprimer le produit ?',
@@ -829,6 +863,13 @@ confirmDeleteMessage: 'Voulez-vous vraiment supprimer définitivement ce produit
     pdfExported: 'PDF exporté.',
     pdfExportFailed: 'Échec de l’exportation du PDF.',
     paginationOrders: 'commandes',
+
+
+    kpiTotalOrders: 'Total des commandes',
+kpiPending: 'Commandes en attente',
+kpiConfirmed: 'Commandes confirmées',
+kpiDelivered: 'Commandes livrées',
+kpiRevenue: 'Chiffre d’affaires total',
     
 },
 
@@ -1146,6 +1187,7 @@ confirmDeleteMessage: 'Voulez-vous vraiment supprimer définitivement ce produit
     updatePasswordFailed: 'فشل تحديث كلمة المرور',
     settingsLoadFailed: 'فشل تحميل إعدادات المتجر',
     settingsSaveFailed: 'فشل حفظ الإعدادات',
+    settingsSaved: 'تم حفظ الإعدادات بنجاح',
 
         // === Wilayas ===
     wilaya_Adrar: 'أدرار',
@@ -1221,7 +1263,19 @@ imageUploadFailed: 'فشل رفع الصورة.',
 colorAdded: 'تمت إضافة اللون بنجاح.',
 productCreated: 'تم إنشاء المنتج بنجاح.',
 productCreateFailed: 'فشل إنشاء المنتج.',
-inventoryLoadFailed: 'فشل تحميل المخزون.',
+    inventoryLoadFailed: 'فشل تحميل المخزون.',
+    marketingLinkCopied: 'تم نسخ رابط التسويق إلى {platform}.',
+    copyLinkFailed: 'فشل نسخ رابط التسويق.',
+    imagesUploadedCount: 'تم رفع {count} صور بنجاح.',
+    titleRequired: 'عنوان المنتج مطلوب.',
+    priceInvalid: 'يرجى إدخال سعر صالح.',
+    stockInvalid: 'يرجى إدخال كمية مخزون صالحة.',
+    uploadImagesFirst: 'يرجى رفع الصور المحددة أولًا.',
+    colorNameRequired: 'اسم اللون مطلوب.',
+    uploadProductImagesFirst: 'يرجى رفع صور المنتج أولًا.',
+    selectColorImage: 'يرجى اختيار صورة واحدة على الأقل لهذا اللون.',
+    colorAlreadyExists: 'هذا اللون موجود بالفعل.',
+    closeNotification: 'إغلاق الإشعار',
 
 confirmDeleteTitle: 'حذف المنتج؟',
 confirmDeleteMessage: 'هل أنت متأكد أنك تريد حذف هذا المنتج نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.',
@@ -1240,6 +1294,13 @@ confirmDeleteMessage: 'هل أنت متأكد أنك تريد حذف هذا ال
     pdfExported: 'تم تصدير ملف PDF.',
     pdfExportFailed: 'فشل تصدير ملف PDF.',
     paginationOrders: 'طلبات',
+
+
+    kpiTotalOrders: 'إجمالي الطلبات',
+kpiPending: 'الطلبات قيد الانتظار',
+kpiConfirmed: 'الطلبات المؤكدة',
+kpiDelivered: 'الطلبات المُسلّمة',
+kpiRevenue: 'إجمالي الإيرادات',
 }
 };
 

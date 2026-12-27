@@ -415,7 +415,6 @@ select.inp option {
 /* ==========================================================================
    CONFIRMATION MODAL — Warm Ivory & Espresso Luxury
    ========================================================================== */
-
 .confirmation-overlay {
   position: fixed;
   inset: 0;
@@ -444,6 +443,7 @@ select.inp option {
   color: var(--theme-color-1f1916);
   animation: modalFadeIn var(--duration-enter) cubic-bezier(0.18, 1.2, 0.4, 1) both;
 }
+
 
 .confirm-head {
   margin-bottom: 18px;
@@ -576,7 +576,24 @@ select.inp option {
     padding: 20px 16px;
     border-radius: var(--radius-xl);
   }
+  .confirmation-overlay {
+    place-items: center;
+    padding: 20px;   /* كان: 10px */
+  }
 
+ .confirmation-modal {
+  width: 100%;
+  max-height: calc(100dvh - 140px);   /* كان: calc(100dvh - 40px) */
+  padding: 16px;
+  border-radius: var(--radius-18px);
+
+  /* ✅ نستخدم animation خاصة تنتهي عند 60px بدلاً من 0 */
+  animation: modalFadeInDown var(--duration-enter) cubic-bezier(0.18, 1.2, 0.4, 1) both;
+}
+@keyframes modalFadeInDown {
+  from { opacity: 0; transform: translateY(74px); }   /* 14px الأصلي + 60px */
+  to   { opacity: 1; transform: translateY(60px); }
+}
   .form-row {
     grid-template-columns: 1fr;
   }

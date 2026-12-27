@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -18,7 +18,7 @@ interface ShippingPrice {
   templateUrl: './admin-settings.html',
   styleUrl: './admin-settings.css'
 })
-export class AdminSettings implements OnInit {
+export class AdminSettings implements OnInit, OnDestroy {
 
   settings: StoreSettings = {
     storeName: '',
@@ -116,6 +116,11 @@ export class AdminSettings implements OnInit {
   passwordMessage = '';
   passwordError = '';
 
+  /* ============== TOAST ============== */
+  toastMessage = '';
+  toastType: 'success' | 'error' = 'success';
+  private toastTimer?: ReturnType<typeof setTimeout>;
+
   /* ---------- Shipping pagination ---------- */
   currentPage = 1;
   pageSize = 7;
@@ -177,6 +182,28 @@ export class AdminSettings implements OnInit {
     this.loadAdminAccount();
   }
 
+  ngOnDestroy(): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+  }
+
+  private showToast(message: string, type: 'success' | 'error' = 'success'): void {
+    this.toastMessage = message;
+    this.toastType = type;
+
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.closeToast(), 5000);
+    this.cdr.detectChanges();
+  }
+
+  closeToast(): void {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = undefined;
+    }
+    this.toastMessage = '';
+    this.cdr.detectChanges();
+  }
+
   /* ===================== Settings ===================== */
   loadSettings(): void {
     this.isLoading = true;
@@ -212,9 +239,10 @@ export class AdminSettings implements OnInit {
       },
       error: (err) => {
         console.error('Settings API Error:', err);
-        this.errorMessage =
-          err.error?.message ||
-          this.translateService.translate('settingsLoadFailed');
+        this.showToast(
+          err.error?.message || this.translateService.translate('settingsLoadFailed'),
+          'error'
+        );
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -233,12 +261,12 @@ export class AdminSettings implements OnInit {
           ...response.data,
           shippingPrices: response.data.shippingPrices ?? this.settings.shippingPrices
         };
-        this.successMessage = response.message;
+        this.showToast(response.message || this.translateService.translate('settingsSaved'));
         this.isSaving = false;
         this.cdr.detectChanges();
       },
       error: () => {
-        this.errorMessage = this.translateService.translate('settingsSaveFailed');
+        this.showToast(this.translateService.translate('settingsSaveFailed'), 'error');
         this.isSaving = false;
         this.cdr.detectChanges();
       }
@@ -267,7 +295,7 @@ export class AdminSettings implements OnInit {
     this.emailError = '';
 
     if (!this.newEmail.trim() || !this.emailCurrentPassword) {
-      this.emailError = this.translateService.translate('fillAllFields');
+      this.showToast(this.translateService.translate('fillAllFields'), 'error');
       this.cdr.detectChanges();
       return;
     }
@@ -293,15 +321,17 @@ export class AdminSettings implements OnInit {
         this.newEmail = requestedEmail;
         this.emailCurrentPassword = '';
 
-        this.emailMessage =
+        const message =
           response?.message ||
           this.translateService.translate('verifyEmailSentMessage');
+        this.showToast(message);
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.emailError =
+        const message =
           err.error?.message ||
           this.translateService.translate('updateEmailFailed');
+        this.showToast(message, 'error');
         this.cdr.detectChanges();
       }
     });
@@ -312,19 +342,19 @@ export class AdminSettings implements OnInit {
     this.passwordError = '';
 
     if (!this.passwordCurrentPassword || !this.newPassword || !this.confirmPassword) {
-      this.passwordError = this.translateService.translate('fillAllFields');
+      this.showToast(this.translateService.translate('fillAllFields'), 'error');
       this.cdr.detectChanges();
       return;
     }
 
     if (this.newPassword.length < 12) {
-      this.passwordError = this.translateService.translate('passwordMinLength');
+      this.showToast(this.translateService.translate('passwordMinLength'), 'error');
       this.cdr.detectChanges();
       return;
     }
 
     if (this.newPassword !== this.confirmPassword) {
-      this.passwordError = this.translateService.translate('passwordsMismatch');
+      this.showToast(this.translateService.translate('passwordsMismatch'), 'error');
       this.cdr.detectChanges();
       return;
     }
@@ -340,14 +370,15 @@ export class AdminSettings implements OnInit {
         this.passwordCurrentPassword = '';
         this.newPassword = '';
         this.confirmPassword = '';
-        this.passwordMessage = response.message;
+        this.showToast(response.message);
         this.isUpdatingPassword = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.passwordError =
+        const message =
           err.error?.message ||
           this.translateService.translate('updatePasswordFailed');
+        this.showToast(message, 'error');
         this.isUpdatingPassword = false;
         this.cdr.detectChanges();
       }

@@ -18,7 +18,7 @@
     type="button"
     class="save-toast__close"
     (click)="closeToast()"
-    aria-label="Close notification"
+    [attr.aria-label]="translateService.translate('closeNotification')"
   >
     ×
   </button>
@@ -272,10 +272,10 @@
   <!-- ================= DRAWER (Create Form) ================= -->
   <div class="drawer-backdrop" [class.is-open]="showCreateForm" (click)="toggleCreateForm()"></div>
 
-  <aside class="drawer" [class.is-open]="showCreateForm" role="dialog" aria-label="Add new product">
+  <aside class="drawer" [class.is-open]="showCreateForm" role="dialog" [attr.aria-label]="translateService.translate('addNewProduct')">
     <div class="drawer__header">
       <h2>{{ translateService.translate('addNewProduct') }}</h2>
-      <button type="button" class="drawer__close" (click)="toggleCreateForm()" aria-label="Close">✕</button>
+      <button type="button" class="drawer__close" (click)="toggleCreateForm()" [attr.aria-label]="translateService.translate('closeNotification')">✕</button>
     </div>
 
     <div class="drawer__body">

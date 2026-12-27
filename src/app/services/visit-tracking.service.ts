@@ -15,6 +15,8 @@ export class VisitTrackingService {
 private readonly sessionTimeout = 30 * 60 * 1000;
   private started = false;
   private ended = false;
+  private startRequestInFlight = false;
+  private startRequestVersion = 0;
   private readonly apiBaseUrl: string;
   private listenersAttached = false;
 
@@ -33,7 +35,9 @@ private readonly sessionTimeout = 30 * 60 * 1000;
           const url = (event as NavigationEnd).urlAfterRedirects;
           const path = url.split('?')[0].split('#')[0];
 
-          if (path.startsWith('/admin')) {
+          // Keep all public/anonymous pages in the same visit session.
+          // Only the authenticated admin area ends visitor tracking.
+          if (path.startsWith('/admin') && path !== '/admin/login') {
             this.endVisit();
           } else {
             this.start();
@@ -44,7 +48,7 @@ private readonly sessionTimeout = 30 * 60 * 1000;
 
   start(): void {
   if (!isPlatformBrowser(this.platformId)) return;
-  if (this.started) return;
+  if (this.started || this.startRequestInFlight) return;
 
   this.started = true;
   this.ended = false;
@@ -86,8 +90,25 @@ private readonly sessionTimeout = 30 * 60 * 1000;
     referrer: this.getReferrer(),
   };
 
+  const requestVersion = ++this.startRequestVersion;
+  this.startRequestInFlight = true;
+
   this.analyticsService.startVisit(payload).subscribe({
     next: ({ visitId }) => {
+      this.startRequestInFlight = false;
+
+      // A navigation may have ended this request while it was in flight.
+      // Close the late-created visit immediately instead of storing it as a
+      // second session in the browser.
+      if (
+        requestVersion !== this.startRequestVersion ||
+        this.ended ||
+        !this.started
+      ) {
+        this.analyticsService.endVisit(visitId).subscribe({ error: () => {} });
+        return;
+      }
+
       sessionStorage.setItem(this.visitIdKey, visitId);
       sessionStorage.setItem(
         this.lastActivityKey,
@@ -100,7 +121,10 @@ private readonly sessionTimeout = 30 * 60 * 1000;
       this.attachEndListeners();
     },
     error: () => {
-      this.started = false;
+      if (requestVersion === this.startRequestVersion) {
+        this.startRequestInFlight = false;
+        this.started = false;
+      }
     },
   });
 }
@@ -131,20 +155,22 @@ private readonly sessionTimeout = 30 * 60 * 1000;
 }
   private endVisit(): void {
   if (!isPlatformBrowser(this.platformId)) return;
-  if (this.ended) return;
+
+  // Invalidate any pending start request before clearing the current session.
+  // This prevents a late response from recreating a visit after navigation.
+  this.startRequestVersion++;
+  this.startRequestInFlight = false;
 
   const visitId = sessionStorage.getItem(this.visitIdKey);
 
-  if (!visitId) {
-    this.started = false;
-    return;
-  }
-
   this.ended = true;
   this.started = false;
-
   sessionStorage.removeItem(this.visitIdKey);
   sessionStorage.removeItem(this.lastActivityKey);
+
+  if (!visitId) {
+    return;
+  }
 
   fetch(`${this.apiBaseUrl}/api/visit/end`, {
     method: 'POST',

@@ -13,27 +13,85 @@
   font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
+/* ================= TOAST ================= */
 .save-toast {
   position: fixed;
-  top: 84px;
-  right: 24px;
-  z-index: 200;
+  top: 24px;
+  inset-inline-end: 24px;
+  z-index: 10000;
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: min(360px, calc(100vw - 32px));
-  padding: 12px 16px;
-  color: #ecfdf5;
-  background: rgba(5, 70, 48, 0.96);
-  border: 1px solid rgba(52, 211, 153, 0.65);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  animation: toast-in 0.2s ease-out;
+  gap: 12px;
+  min-width: 260px;
+  max-width: 440px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--shadow-lg);
+  animation: toastSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.save-toast--error { color: #fee2e2; background: rgba(127, 29, 29, 0.96); border-color: rgba(248, 113, 113, 0.7); }
-.save-toast__icon { font-size: 1.1rem; font-weight: 800; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
+.save-toast--success {
+  color: var(--admin-success);
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.save-toast--error {
+  color: var(--admin-error);
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.save-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.save-toast-message {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.save-toast-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.75;
+  transition: opacity var(--transition-standard) ease,
+              transform var(--transition-fast) ease;
+}
+
+.save-toast-close:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 560px) {
+  .save-toast {
+    top: 12px;
+    inset-inline-end: 12px;
+    inset-inline-start: 12px;
+    max-width: none;
+  }
+}
 /* ---------- Toolbar (sticky) ---------- */
 .toolbar {
   display: flex;
