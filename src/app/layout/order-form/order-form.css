@@ -423,6 +423,7 @@ select.inp option {
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;
   background: var(--theme-alpha-rgba-8-6-5-0-78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -432,8 +433,9 @@ select.inp option {
 .confirmation-modal {
   width: 100%;
   max-width: 540px;
-  max-height: 90vh;
+  max-height: min(90vh, 90dvh);
   overflow-y: auto;
+  box-sizing: border-box;
   padding: 28px;
   border-radius: var(--radius-xl);
   background: linear-gradient(180deg, var(--theme-color-fbf7f2) 0%, var(--theme-color-f3ebe1) 100%);
@@ -590,8 +592,40 @@ select.inp option {
   }
 
   .confirmation-modal {
-    padding: 20px;
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 16px;
     border-radius: var(--radius-18px);
+  }
+
+  .confirmation-overlay {
+    place-items: center;
+    padding: 10px;
+  }
+
+  .confirm-head h2 {
+    font-size: 1.2rem;
+  }
+
+  .confirm-card {
+    padding: 12px;
+  }
+
+  .confirm-card p {
+    align-items: flex-start;
+    font-size: 0.82rem;
+  }
+
+  .confirm-card p span {
+    max-width: 58%;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .final-total {
+    margin-top: 14px;
+    padding: 14px 10px;
+    font-size: 1rem;
   }
 
   .confirmation-actions {
@@ -602,7 +636,10 @@ select.inp option {
 @media (prefers-reduced-motion: reduce) {
   .success-modal-overlay *,
   .success-modal-overlay *::before,
-  .success-modal-overlay *::after {
+  .success-modal-overlay *::after,
+  .confirmation-overlay *,
+  .confirmation-overlay *::before,
+  .confirmation-overlay *::after {
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;

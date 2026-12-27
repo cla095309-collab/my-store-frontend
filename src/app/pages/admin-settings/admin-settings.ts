@@ -32,63 +32,63 @@ export class AdminSettings implements OnInit {
 
   shippingWilayas: { code: string; name: string }[] = [
     { code: 'Adrar', name: 'أدرار' },
-    { code: 'Chlef', name: 'الشلف' },
-    { code: 'Laghouat', name: 'الأغواط' },
-    { code: 'OumElBouaghi', name: 'أم البواقي' },
-    { code: 'Batna', name: 'باتنة' },
-    { code: 'Bejaia', name: 'بجاية' },
-    { code: 'Biskra', name: 'بسكرة' },
-    { code: 'Bechar', name: 'بشار' },
-    { code: 'Blida', name: 'البليدة' },
-    { code: 'Bouira', name: 'البويرة' },
-    { code: 'Tamanrasset', name: 'تمنراست' },
-    { code: 'Tbessa', name: 'تبسة' },
-    { code: 'Tlemcen', name: 'تلمسان' },
-    { code: 'Tiaret', name: 'تيارت' },
-    { code: 'TiziOuzou', name: 'تيزي وزو' },
-    { code: 'Algiers', name: 'الجزائر' },
-    { code: 'Djelfa', name: 'الجلفة' },
-    { code: 'Jijel', name: 'جيجل' },
-    { code: 'Setif', name: 'سطيف' },
-    { code: 'Saida', name: 'سعيدة' },
-    { code: 'Skikda', name: 'سكيكدة' },
-    { code: 'SidiBelAbbes', name: 'سيدي بلعباس' },
-    { code: 'Annaba', name: 'عنابة' },
-    { code: 'Guelma', name: 'قالمة' },
-    { code: 'Constantine', name: 'قسنطينة' },
-    { code: 'Medea', name: 'المدية' },
-    { code: 'Mostaganem', name: 'مستغانم' },
-    { code: 'Msila', name: 'المسيلة' },
-    { code: 'Mascara', name: 'معسكر' },
-    { code: 'Ouargla', name: 'ورقلة' },
-    { code: 'Oran', name: 'وهران' },
-    { code: 'ElBayadh', name: 'البيض' },
-    { code: 'Illizi', name: 'إليزي' },
-    { code: 'BordjBouArreridj', name: 'برج بوعريريج' },
-    { code: 'Boumerdes', name: 'بومرداس' },
-    { code: 'ElTarf', name: 'الطارف' },
-    { code: 'Tindouf', name: 'تندوف' },
-    { code: 'Tissemsilt', name: 'تيسمسيلت' },
-    { code: 'ElOued', name: 'الوادي' },
-    { code: 'Khenchela', name: 'خنشلة' },
-    { code: 'SoukAhras', name: 'سوق أهراس' },
-    { code: 'Tipaza', name: 'تيبازة' },
-    { code: 'Mila', name: 'ميلة' },
-    { code: 'AinDefla', name: 'عين الدفلى' },
-    { code: 'Naama', name: 'النعامة' },
-    { code: 'AinTemouchent', name: 'عين تموشنت' },
-    { code: 'Ghardaia', name: 'غرداية' },
-    { code: 'Relizane', name: 'غليزان' },
-    { code: 'Timimoun', name: 'تيميمون' },
-    { code: 'BordjBadjiMokhtar', name: 'برج باجي مختار' },
-    { code: 'OuledDjellal', name: 'أولاد جلال' },
-    { code: 'BeniAbbes', name: 'بني عباس' },
-    { code: 'In Salah', name: 'عين صالح' },
-    { code: 'In Guezzam', name: 'عين قزام' },
-    { code: 'Touggourt', name: 'تقرت' },
-    { code: 'Djanet', name: 'جانت' },
-    { code: 'ElMghair', name: 'المغير' },
-    { code: 'ElMeniaa', name: 'المنيعة' }
+  { code: 'Chlef', name: 'الشلف' },
+  { code: 'Laghouat', name: 'الأغواط' },
+  { code: 'Oum El Bouaghi', name: 'أم البواقي' },
+  { code: 'Batna', name: 'باتنة' },
+  { code: 'Béjaïa', name: 'بجاية' },
+  { code: 'Biskra', name: 'بسكرة' },
+  { code: 'Béchar', name: 'بشار' },
+  { code: 'Blida', name: 'البليدة' },
+  { code: 'Bouira', name: 'البويرة' },
+  { code: 'Tamanrasset', name: 'تمنراست' },
+  { code: 'Tébessa', name: 'تبسة' },
+  { code: 'Tlemcen', name: 'تلمسان' },
+  { code: 'Tiaret', name: 'تيارت' },
+  { code: 'Tizi Ouzou', name: 'تيزي وزو' },
+  { code: 'Alger', name: 'الجزائر' },
+  { code: 'Djelfa', name: 'الجلفة' },
+  { code: 'Jijel', name: 'جيجل' },
+  { code: 'Sétif', name: 'سطيف' },
+  { code: 'Saïda', name: 'سعيدة' },
+  { code: 'Skikda', name: 'سكيكدة' },
+  { code: 'Sidi Bel Abbès', name: 'سيدي بلعباس' },
+  { code: 'Annaba', name: 'عنابة' },
+  { code: 'Guelma', name: 'قالمة' },
+  { code: 'Constantine', name: 'قسنطينة' },
+  { code: 'Médéa', name: 'المدية' },
+  { code: 'Mostaganem', name: 'مستغانم' },
+  { code: "M'Sila", name: 'المسيلة' },
+  { code: 'Mascara', name: 'معسكر' },
+  { code: 'Ouargla', name: 'ورقلة' },
+  { code: 'Oran', name: 'وهران' },
+  { code: 'El Bayadh', name: 'البيض' },
+  { code: 'Illizi', name: 'إليزي' },
+  { code: 'Bordj Bou Arreridj', name: 'برج بوعريريج' },
+  { code: 'Boumerdès', name: 'بومرداس' },
+  { code: 'El Tarf', name: 'الطارف' },
+  { code: 'Tindouf', name: 'تندوف' },
+  { code: 'Tissemsilt', name: 'تيسمسيلت' },
+  { code: 'El Oued', name: 'الوادي' },
+  { code: 'Khenchela', name: 'خنشلة' },
+  { code: 'Souk Ahras', name: 'سوق أهراس' },
+  { code: 'Tipaza', name: 'تيبازة' },
+  { code: 'Mila', name: 'ميلة' },
+  { code: 'Aïn Defla', name: 'عين الدفلة' },
+  { code: 'Naâma', name: 'النعامة' },
+  { code: 'Aïn Témouchent', name: 'عين تيموشنت' },
+  { code: 'Ghardaïa', name: 'غرداية' },
+  { code: 'Relizane', name: 'غليزان' },
+  { code: 'Timimoun', name: 'تيميمون' },
+  { code: 'Bordj Badji Mokhtar', name: 'برج باجي مختار' },
+  { code: 'Ouled Djellal', name: 'أولاد جلال' },
+  { code: 'Béni Abbès', name: 'بني عباس' },
+  { code: 'In Salah', name: 'عين صالح' },
+  { code: 'In Guezzam', name: 'عين قزام' },
+  { code: 'Touggourt', name: 'تقرت' },
+  { code: 'Djanet', name: 'جانت' },
+  { code: 'El Meghaier', name: 'المغير' },
+  { code: 'El Menia', name: 'المنيعة' }
   ];
 
   adminEmail = '';
@@ -188,9 +188,17 @@ export class AdminSettings implements OnInit {
         const shippingPrices: Record<string, ShippingPrice> = {};
 
         for (const wilaya of this.shippingWilayas) {
+          const savedKey = Object.keys(savedSettings.shippingPrices ?? {}).find(key =>
+            key === wilaya.code ||
+            this.normalizeWilayaName(key) === this.normalizeWilayaName(wilaya.code)
+          );
+          const savedPrice = savedKey
+            ? savedSettings.shippingPrices?.[savedKey]
+            : undefined;
+
           shippingPrices[wilaya.code] = {
-            home: savedSettings.shippingPrices?.[wilaya.code]?.home ?? 0,
-            desk: savedSettings.shippingPrices?.[wilaya.code]?.desk ?? 0
+            home: savedPrice?.home ?? 0,
+            desk: savedPrice?.desk ?? 0
           };
         }
 
@@ -351,4 +359,18 @@ export class AdminSettings implements OnInit {
   const val = this.translateService.translate(key);
   return val && val !== key ? val : fallback;
 }
+
+  private normalizeWilayaName(value: string): string {
+    const normalized = value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+
+    return ({
+      algiers: 'alger',
+      elmeniaa: 'elmenia',
+      elmeghair: 'elmeghaier'
+    } as Record<string, string>)[normalized] ?? normalized;
+  }
 }

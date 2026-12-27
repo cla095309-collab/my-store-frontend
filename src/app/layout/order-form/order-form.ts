@@ -319,9 +319,22 @@ updateShippingPrice(): void {
     return;
   }
 
-  const wilayaCode = this.selectedCity;
+  const shippingPrices = this.storeSettings.shippingPrices ?? {};
+  const selectedWilaya = this.algeriaCommunes.find(
+    commune => commune.wilaya_name_ascii === this.selectedCity
+  );
 
-  const prices = this.storeSettings.shippingPrices?.[wilayaCode];
+  // Settings created by older versions may use accents, different spacing,
+  // or the old "El Meniaa" spelling. Keep exact lookup first, then resolve
+  // those equivalent keys without changing the value stored for the order.
+  const exactPrices = shippingPrices[this.selectedCity];
+  const matchingKey = exactPrices
+    ? this.selectedCity
+    : Object.keys(shippingPrices).find(key =>
+        this.normalizeWilayaName(key) === this.normalizeWilayaName(this.selectedCity) ||
+        (!!selectedWilaya && key === selectedWilaya.wilaya_code)
+      );
+  const prices = matchingKey ? shippingPrices[matchingKey] : undefined;
 
   if (!prices) {
     this.shippingPrice = 0;
@@ -329,6 +342,20 @@ updateShippingPrice(): void {
   }
 
   this.shippingPrice = prices[this.shippingType] ?? 0;
+}
+
+private normalizeWilayaName(value: string): string {
+  const normalized = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+  return ({
+    algiers: 'alger',
+    elmeniaa: 'elmenia',
+    elmeghair: 'elmeghaier'
+  } as Record<string, string>)[normalized] ?? normalized;
 }
   private loadProducts(): void {
     this.productService.getProducts().subscribe({

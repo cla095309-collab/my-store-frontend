@@ -33,7 +33,12 @@ export class RealtimeService implements OnDestroy {
   ) {
     this.backendUrl = apiBaseUrl.replace(/\/$/, '');
     if (isPlatformBrowser(this.platformId)) {
-      this.connectAsVisitor();
+      // AuthService will establish the admin socket when an admin session
+      // exists. Do not briefly connect that same tab as a visitor first.
+      const adminToken = localStorage.getItem('admin_jwt');
+      if (!adminToken) {
+        this.connectAsVisitor();
+      }
     }
   }
 

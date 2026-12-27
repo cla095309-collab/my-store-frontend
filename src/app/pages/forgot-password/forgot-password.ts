@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateService } from '../../services/translate.service';
@@ -22,13 +22,29 @@ export class ForgotPassword {
 
   constructor(
     private http: HttpClient,
+    private cdr: ChangeDetectorRef,
     public translateService: TranslateService,
     @Inject(API_BASE_URL) private apiUrl: string
   ) {}
 
   submit(): void {
-    if (!this.email.trim()) {
+    const email = this.email.trim().toLowerCase();
+
+    if (!email) {
       this.errorMessage = this.translateService.translate('forgotPasswordEmailRequired');
+      this.successMessage = '';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.errorMessage = this.translateService.translate('forgotPasswordInvalidEmail');
+      this.successMessage = '';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    if (this.isLoading) {
       return;
     }
 
@@ -37,24 +53,29 @@ export class ForgotPassword {
     this.errorMessage = '';
 
     this.http
-      .post(`${this.apiUrl}api/admin-settings/forgot-password`, {
-        email: this.email.trim(),
+      .post(`${this.apiUrl.replace(/\/+$/, '')}/api/admin-settings/forgot-password`, {
+        email,
       })
       .pipe(
         timeout(15000),
         finalize(() => {
           this.isLoading = false;
+          this.cdr.detectChanges();
         })
       )
       .subscribe({
         next: () => {
           this.successMessage = this.translateService.translate('forgotPasswordSuccessMessage');
+          this.cdr.detectChanges();
         },
         error: (err) => {
           this.errorMessage =
-            err.name === 'TimeoutError'
+            err.status === 404
+              ? this.translateService.translate('forgotPasswordEmailNotFound')
+              : err.name === 'TimeoutError'
               ? this.translateService.translate('forgotPasswordTimeoutError')
               : this.translateService.translate('forgotPasswordGenericError');
+          this.cdr.detectChanges();
         },
       });
   }
