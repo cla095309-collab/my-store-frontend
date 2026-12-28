@@ -91,6 +91,22 @@ export class AdminSettings implements OnInit, OnDestroy {
   { code: 'El Menia', name: 'المنيعة' }
   ];
 
+  // Translation keys use canonical names, while the shipping data contains
+  // legacy spellings/encoded names for some wilayas. Keep the data codes
+  // unchanged and resolve their labels through this ordered key list.
+  private readonly wilayaTranslationKeys = [
+    'Adrar', 'Chlef', 'Laghouat', 'OumElBouaghi', 'Batna', 'Bejaia',
+    'Biskra', 'Bechar', 'Blida', 'Bouira', 'Tamanrasset', 'Tbessa',
+    'Tlemcen', 'Tiaret', 'TiziOuzou', 'Algiers', 'Djelfa', 'Jijel',
+    'Setif', 'Saida', 'Skikda', 'SidiBelAbbes', 'Annaba', 'Guelma',
+    'Constantine', 'Medea', 'Mostaganem', 'Msila', 'Mascara', 'Ouargla',
+    'Oran', 'ElBayadh', 'Illizi', 'BordjBouArreridj', 'Boumerdes', 'ElTarf',
+    'Tindouf', 'Tissemsilt', 'ElOued', 'Khenchela', 'SoukAhras', 'Tipaza',
+    'Mila', 'AinDefla', 'Naama', 'AinTemouchent', 'Ghardaia', 'Relizane',
+    'Timimoun', 'BordjBadjiMokhtar', 'OuledDjellal', 'BeniAbbes', 'InSalah',
+    'InGuezzam', 'Touggourt', 'Djanet', 'ElMghair', 'ElMeniaa'
+  ];
+
   adminEmail = '';
   newEmail = '';
   emailCurrentPassword = '';
@@ -386,7 +402,11 @@ export class AdminSettings implements OnInit, OnDestroy {
   }
 
   wilayaLabel(code: string, fallback: string): string {
-  const key = 'wilaya_' + code.replace(/\s+/g, '');
+  const index = this.shippingWilayas.findIndex(wilaya => wilaya.code === code);
+  const suffix = index >= 0 ? this.wilayaTranslationKeys[index] : undefined;
+  const key = suffix
+    ? 'wilaya_' + suffix
+    : 'wilaya_' + code.replace(/\s+/g, '');
   const val = this.translateService.translate(key);
   return val && val !== key ? val : fallback;
 }
