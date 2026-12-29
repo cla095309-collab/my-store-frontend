@@ -452,6 +452,213 @@
   --shadow-product-details-5: 0 4px 15px var(--theme-alpha-rgba-139-92-246-0-4);
   --shadow-product-details-6: 0 10px 40px var(--theme-alpha-rgba-0-0-0-0-08);
 }
+/* =========================================================
+   VOID Theme Override — Yellow / Black
+   (Append at the very end of :root block)
+   ========================================================= */
+:root {
+  /* ---------- Brand ---------- */
+  --color-primary: #FFE600;
+  --color-primary-dark: #CCB800;
+  --color-primary-light: #FFF04D;
+  --color-secondary: #FFE600;
+  --color-accent: #FFE600;
+  --color-success: #22C55E;
+  --color-danger: #EF4444;
+
+  /* ---------- Surfaces ---------- */
+  --page-background: #0A0A0A;
+  --page-background-image: none;
+  --surface-page: #111111;
+  --surface-card: #161616;
+  --surface-section: #1A1A1A;
+  --surface-input: #121212;
+  --surface-glass-subtle: rgba(255, 255, 255, 0.03);
+  --surface-glass: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-overlay: rgba(0, 0, 0, 0.85);
+
+  /* ---------- Text ---------- */
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.78);
+  --text-muted: #8A8A8A;
+  --text-inverse: #0A0A0A;
+
+  /* ---------- Borders ---------- */
+  --border-color: rgba(255, 255, 255, 0.10);
+  --border-hover: #FFE600;
+
+  /* ---------- Controls ---------- */
+  --button-background: #FFE600;
+  --button-hover-background: #FFF04D;
+  --input-background: #121212;
+  --input-border: rgba(255, 255, 255, 0.12);
+  --input-focus: #FFE600;
+
+  /* ---------- Header ---------- */
+  --header-background: rgba(10, 10, 10, 0.95);
+  --header-background-hover: #000000;
+  --header-border: rgba(255, 255, 255, 0.08);
+  --nav-text: #FFFFFF;
+  --nav-text-hover: #FFE600;
+
+  /* ---------- Sidebar ---------- */
+  --sidebar-background: #0E0E0E;
+  --sidebar-surface: #151515;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-text: #FFFFFF;
+  --sidebar-text-muted: rgba(255, 255, 255, 0.5);
+
+  /* ---------- Radii — sharper ---------- */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+
+  /* ---------- Shadows — flatter ---------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.7);
+  --shadow-card: var(--shadow-md);
+  --shadow-card-hover: 0 8px 24px rgba(255, 230, 0, 0.12);
+  --shadow-page: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-header: 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.9);
+  --shadow-focus: 0 0 0 2px rgba(255, 230, 0, 0.4);
+
+  /* ---------- Neutrals ---------- */
+  --color-neutral-900: #0A0A0A;
+  --color-neutral-800: #111111;
+  --color-neutral-700: #1A1A1A;
+  --color-neutral-600: #262626;
+  --color-neutral-500: #525252;
+  --color-neutral-400: #737373;
+  --color-neutral-300: #A3A3A3;
+  --color-neutral-200: #D4D4D4;
+  --color-neutral-100: #F5F5F5;
+  --color-border-light: rgba(255, 255, 255, 0.08);
+
+  /* ---------- Admin ---------- */
+  --admin-background: #0A0A0A;
+  --admin-surface: #141414;
+  --admin-surface-strong: #1A1A1A;
+  --admin-input: #0F0F0F;
+  --admin-accent: #FFE600;
+  --admin-accent-deep: #CCB800;
+  --admin-text: #FFFFFF;
+  --admin-text-accent: #FFE600;
+  --admin-text-muted: rgba(255, 255, 255, 0.55);
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-success: #22C55E;
+  --admin-warning: #FFE600;
+  --admin-error: #EF4444;
+
+  /* ---------- Velora (storefront) ---------- */
+  --velora-background: #0A0A0A;
+  --velora-surface: #161616;
+  --velora-text: #FFFFFF;
+  --velora-text-muted: rgba(255, 255, 255, 0.6);
+  --velora-gold: #FFE600;
+  --velora-purple: #FFE600;
+
+  /* ---------- Card shadows ---------- */
+  --shadow-public-card: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-public-card-hover: 0 8px 24px rgba(255, 230, 0, 0.12);
+  --shadow-admin-card: 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  /* ---------- Skeleton ---------- */
+  --surface-skeleton-soft: rgba(255, 255, 255, 0.04);
+  --surface-skeleton-bright: rgba(255, 255, 255, 0.08);
+
+  /* ================ Theme color tokens — violet → yellow ================ */
+  /* Dark purples → pure blacks */
+  --theme-color-1a1a2e: #0A0A0A;
+  --theme-color-0b1320: #0A0A0A;
+  --theme-color-0f172a: #111111;
+  --theme-color-0f2027: #0D0D0D;
+  --theme-color-764ba2: #0A0A0A;
+  --theme-color-1a3c44: #1A1A1A;
+  --theme-color-0d2a33: #0D0D0D;
+  --theme-color-0e4b5e: #1F1F1F;
+  --theme-color-203a43: #1A1A1A;
+  --theme-color-2c5364: #262626;
+
+  /* Violets / Indigos → Yellows */
+  --theme-color-075a6b: #997A00;
+  --theme-color-0799b3: #CCB800;
+  --theme-color-11998e: #FFE600;
+  --theme-color-1d4ed8: #CCB800;
+  --theme-color-4f46e5: #CCB800;
+  --theme-color-6366f1: #FFE600;
+  --theme-color-667eea: #FFF04D;
+  --theme-color-6b21a8: #997A00;
+  --theme-color-6c4d7d: #997A00;
+  --theme-color-7a5b86: #CCB800;
+  --theme-color-7c568f: #CCB800;
+  --theme-color-8b659e: #FFE600;
+  --theme-color-b592c4: #FFE666;
+  --theme-color-f2e6f5: #FFF8CC;
+  --theme-color-f472b6: #FFE600;
+  --theme-color-f59e0b: #FFE600;
+
+  /* ================ Alpha tokens — violet → yellow ================ */
+  --theme-alpha-rgba-0-210-255-0: rgba(255, 230, 0, 0);
+  --theme-alpha-rgba-0-210-255-0-1: rgba(255, 230, 0, 0.1);
+  --theme-alpha-rgba-0-210-255-0-12: rgba(255, 230, 0, 0.12);
+  --theme-alpha-rgba-0-210-255-0-15: rgba(255, 230, 0, 0.15);
+  --theme-alpha-rgba-0-210-255-0-2: rgba(255, 230, 0, 0.2);
+  --theme-alpha-rgba-0-210-255-0-25: rgba(255, 230, 0, 0.25);
+  --theme-alpha-rgba-0-210-255-0-3: rgba(255, 230, 0, 0.3);
+  --theme-alpha-rgba-0-210-255-0-35: rgba(255, 230, 0, 0.35);
+  --theme-alpha-rgba-0-210-255-0-55: rgba(255, 230, 0, 0.55);
+  --theme-alpha-rgba-0-242-254-0-3: rgba(255, 230, 0, 0.3);
+
+  --theme-alpha-rgba-139-92-246-0-4: rgba(255, 230, 0, 0.4);
+  --theme-alpha-rgba-168-85-247-0-2: rgba(255, 230, 0, 0.2);
+  --theme-alpha-rgba-168-85-247-0-3: rgba(255, 230, 0, 0.3);
+  --theme-alpha-rgba-168-85-247-0-4: rgba(255, 230, 0, 0.4);
+  --theme-alpha-rgba-168-85-247-0-5: rgba(255, 230, 0, 0.5);
+
+  --theme-alpha-rgba-16-185-129-16: rgba(255, 230, 0, 0.16);
+  --theme-alpha-rgba-16-185-129-20: rgba(255, 230, 0, 0.20);
+  --theme-alpha-rgba-16-185-129-55: rgba(255, 230, 0, 0.55);
+  --theme-alpha-rgba-16-185-129-6: rgba(255, 230, 0, 0.6);
+  --theme-alpha-rgba-16-185-129-0-1: rgba(255, 230, 0, 0.1);
+
+  --theme-alpha-rgba-52-152-219-0-2: rgba(255, 230, 0, 0.2);
+  --theme-alpha-rgba-52-152-219-0-3: rgba(255, 230, 0, 0.3);
+
+  --theme-alpha-rgba-58-123-213-0-05: rgba(204, 184, 0, 0.05);
+  --theme-alpha-rgba-58-123-213-0-1: rgba(204, 184, 0, 0.1);
+  --theme-alpha-rgba-58-123-213-0-25: rgba(204, 184, 0, 0.25);
+
+  --theme-alpha-rgba-59-130-246-0-05: rgba(255, 230, 0, 0.05);
+  --theme-alpha-rgba-6-182-212-0-1: rgba(255, 230, 0, 0.1);
+  --theme-alpha-rgba-6-182-212-0-3: rgba(255, 230, 0, 0.3);
+  --theme-alpha-rgba-6-182-212-0-5: rgba(255, 230, 0, 0.5);
+
+  --theme-alpha-rgba-99-102-241-16: rgba(255, 230, 0, 0.16);
+  --theme-alpha-rgba-99-102-241-0-15: rgba(255, 230, 0, 0.15);
+  --theme-alpha-rgba-99-102-241-0-4: rgba(255, 230, 0, 0.4);
+
+  --theme-alpha-rgba-37-99-235-0-15: rgba(255, 230, 0, 0.15);
+  --theme-alpha-rgba-37-99-235-0-25: rgba(255, 230, 0, 0.25);
+
+  --theme-alpha-rgba-108-77-125-0-65: rgba(204, 184, 0, 0.65);
+  --theme-alpha-rgba-108-77-125-0-75: rgba(204, 184, 0, 0.75);
+  --theme-alpha-rgba-108-77-125-0-8: rgba(204, 184, 0, 0.8);
+  --theme-alpha-rgba-108-77-125-0-9: rgba(204, 184, 0, 0.9);
+
+  --theme-alpha-rgba-166-130-192-0-12: rgba(255, 230, 0, 0.12);
+  --theme-alpha-rgba-166-130-192-0-18: rgba(255, 230, 0, 0.18);
+  --theme-alpha-rgba-166-130-192-0-45: rgba(255, 230, 0, 0.45);
+
+  /* Dark purples → black alphas (overlays) */
+  --theme-alpha-rgba-15-32-39-0-65: rgba(0, 0, 0, 0.65);
+  --theme-alpha-rgba-15-23-42-85: rgba(0, 0, 0, 0.85);
+  --theme-alpha-rgba-15-23-42-95: rgba(0, 0, 0, 0.95);
+  --theme-alpha-rgba-15-23-42-0-08: rgba(0, 0, 0, 0.08);
+}
 * {
   margin: 0;
   padding: 0;
