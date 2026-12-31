@@ -96,6 +96,18 @@
               <input type="number" [(ngModel)]="p.stock" />
               <span>pcs</span>
             </div>
+            <!-- Product Description -->
+<div class="product-description-editor">
+  <label>
+    {{ translateService.translate('description') }}
+  </label>
+
+  <textarea
+    [(ngModel)]="p.description"
+    [placeholder]="translateService.translate('descriptionPlaceholder')"
+    rows="3"
+  ></textarea>
+</div>
           </div>
 
           <div class="color-swatches-row">
